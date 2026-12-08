@@ -8,13 +8,9 @@
     :root {
       --bg: #ffffff;
       --surface: #f7f7f7;
-      --border: #e5e5e5;
-      --text: #111111;
-      --muted: #666666;
-      --ok-bg: #eef7f0;
-      --ok-text: #1e6b34;
-      --warn-bg: #f3f3f3;
-      --warn-text: #444444;
+      --border: #e6e6e6;
+      --text: #141414;
+      --muted: #6e6e6e;
     }
     * { box-sizing: border-box; }
     body {
@@ -22,414 +18,317 @@
       font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       color: var(--text);
       background: var(--bg);
-      line-height: 1.6;
+      line-height: 1.65;
     }
     header {
       border-bottom: 1px solid var(--border);
-      padding: 16px 32px;
+      padding: 18px 36px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 20px;
       flex-wrap: wrap;
-      position: sticky;
-      top: 0;
-      background: rgba(255,255,255,0.96);
-      z-index: 20;
+      background: var(--bg);
     }
-    .brand-nav {
+    .brand-group {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       gap: 24px;
       flex-wrap: wrap;
     }
     .brand {
       font-weight: 800;
-      font-size: 20px;
-      letter-spacing: 0.5px;
+      font-size: 19px;
+      letter-spacing: 0.4px;
       cursor: pointer;
     }
-    nav {
+    .nav-links {
       display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
     }
     .nav-btn {
       background: none;
       border: none;
-      font-size: 14px;
-      color: var(--text);
+      padding: 4px 0;
+      color: var(--muted);
+      font-size: 13px;
       cursor: pointer;
-      padding: 6px 10px;
-      border-radius: 6px;
       font-family: inherit;
     }
     .nav-btn:hover, .nav-btn.active {
-      background: var(--surface);
-      font-weight: 600;
-    }
-    .search-box {
-      display: flex;
-      align-items: center;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 14px;
-      background: var(--surface);
-      min-width: 220px;
-    }
-    .search-box input {
-      border: none;
-      background: transparent;
-      outline: none;
-      font-size: 13px;
-      width: 100%;
-      font-family: inherit;
-    }
-    .subbar {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 12px 32px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--muted);
-      border-bottom: 1px solid #f0f0f0;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .subbar-right {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .info-drawer {
-      max-width: 1200px;
-      margin: 12px auto 0;
-      padding: 0 32px;
-      display: none;
-    }
-    .info-drawer.open { display: block; }
-    .drawer-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 18px;
-      font-size: 13px;
-    }
-    .drawer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      font-weight: 700;
-    }
-    .filter-section {
-      max-width: 1200px;
-      margin: 18px auto 0;
-      padding: 0 32px;
-    }
-    .filter-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px 20px;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
-      align-items: end;
-    }
-    @media (max-width: 1024px) {
-      .filter-bar { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 520px) {
-      .filter-bar { grid-template-columns: 1fr; }
-    }
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .field-group label {
-      font-size: 12px;
-      font-weight: 600;
       color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 4px;
     }
-    .field-group select,
-    .field-group input {
-      padding: 8px 10px;
+    .search-input {
       border: 1px solid var(--border);
       border-radius: 6px;
-      background: #fff;
+      padding: 7px 12px;
       font-size: 13px;
+      width: 220px;
       font-family: inherit;
       color: var(--text);
+      background: var(--bg);
     }
-    .filter-footer {
-      margin-top: 12px;
+    .meta-strip {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 36px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      border-bottom: 1px solid #f2f2f2;
+      gap: 12px;
       flex-wrap: wrap;
-      gap: 10px;
+    }
+    .drawer {
+      max-width: 1180px;
+      margin: 12px auto 0;
+      padding: 0 36px;
+      display: none;
+    }
+    .drawer.open { display: block; }
+    .drawer-box {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 14px 18px;
       font-size: 13px;
+      color: #333;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .controls-wrap {
+      max-width: 1180px;
+      margin: 24px auto 0;
+      padding: 0 36px;
+    }
+    .controls-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ctrl-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ctrl-item label {
+      font-size: 12px;
       color: var(--muted);
     }
-    .btn-row {
+    .ctrl-item input,
+    .ctrl-item select {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      min-width: 145px;
+    }
+    .ctrl-actions {
+      margin-left: auto;
       display: flex;
       gap: 8px;
     }
-    .primary-btn {
+    @media (max-width: 760px) {
+      .ctrl-actions { margin-left: 0; width: 100%; }
+    }
+    .btn-dark {
+      height: 36px;
+      padding: 0 16px;
       background: var(--text);
       color: #fff;
       border: 1px solid var(--text);
-      padding: 8px 16px;
-      border-radius: 6px;
       font-size: 13px;
-      font-weight: 600;
       cursor: pointer;
       font-family: inherit;
     }
-    .secondary-btn {
-      background: #fff;
+    .btn-light {
+      height: 36px;
+      padding: 0 14px;
+      background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 6px;
       font-size: 13px;
       cursor: pointer;
       font-family: inherit;
     }
-    .container {
-      max-width: 1200px;
+    .layout {
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 24px 32px 64px;
+      padding: 28px 36px 72px;
       display: grid;
-      grid-template-columns: 220px 1fr;
-      gap: 36px;
+      grid-template-columns: 190px 1fr;
+      gap: 44px;
     }
     @media (max-width: 820px) {
-      .container { grid-template-columns: 1fr; padding: 20px; }
-      header, .subbar, .filter-section { padding-left: 20px; padding-right: 20px; }
+      .layout { grid-template-columns: 1fr; padding: 20px; gap: 28px; }
+      header, .meta-strip, .drawer, .controls-wrap { padding-left: 20px; padding-right: 20px; }
     }
-    .sidebar-list {
+    .side-list {
       list-style: none;
       padding: 0;
-      margin: 0 0 24px;
+      margin: 0 0 28px;
     }
-    .sidebar-item {
-      padding: 11px 10px;
-      border-bottom: 1px solid #f0f0f0;
+    .side-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #f2f2f2;
       font-size: 14px;
+      color: var(--muted);
       cursor: pointer;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      color: var(--muted);
     }
-    .sidebar-item:hover { color: var(--text); }
-    .sidebar-item.active {
+    .side-item:hover, .side-item.active {
       color: var(--text);
-      font-weight: 700;
-      background: var(--surface);
-      border-radius: 6px;
+      font-weight: 600;
     }
-    .boundary-box {
-      border-top: 1px solid var(--border);
-      padding-top: 16px;
+    .side-note {
       font-size: 12px;
       color: var(--muted);
     }
-    .boundary-box h4 {
-      margin: 0 0 8px;
-      color: var(--text);
-      font-size: 13px;
-    }
-    .boundary-box ul {
-      padding-left: 16px;
-      margin: 0;
-    }
-    .main-header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 16px;
-      margin-bottom: 22px;
-    }
-    .title-row {
+    .side-note p { margin: 0 0 6px; }
+    .side-note strong { color: var(--text); font-weight: 600; display: block; margin-bottom: 6px; }
+    .list-head {
       display: flex;
-      align-items: center;
-      gap: 10px;
+      justify-content: space-between;
+      align-items: baseline;
       flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
     }
-    .title-row h1 {
+    .list-head h1 {
       margin: 0;
       font-size: 22px;
+      font-weight: 700;
     }
-    .badge {
-      font-size: 12px;
-      padding: 3px 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+    .list-count {
+      font-size: 13px;
       color: var(--muted);
-      border-radius: 4px;
     }
-    .cards-grid {
+    .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 24px;
     }
-    .card {
+    .spot-card {
       border: 1px solid var(--border);
-      background: #fff;
+      background: var(--bg);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      border-radius: 6px;
-      overflow: hidden;
     }
-    .card-hero {
+    .spot-top {
       background: var(--surface);
-      padding: 26px 16px 22px;
-      text-align: center;
-      position: relative;
+      padding: 22px 18px;
       border-bottom: 1px solid #efefef;
     }
-    .stop-tag {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: #111;
-      color: #fff;
-      font-size: 11px;
-      font-family: monospace;
-      padding: 3px 8px;
-    }
-    .city-pill {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: #fff;
-      border: 1px solid var(--border);
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      color: #333;
-    }
-    .hero-cat {
+    .spot-kicker {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 10px;
     }
-    .hero-area {
+    .spot-place {
       font-size: 15px;
       font-weight: 700;
       margin-top: 4px;
     }
-    .card-body {
-      padding: 16px;
+    .spot-main {
+      padding: 18px;
     }
-    .card-title {
+    .spot-name {
       font-size: 17px;
       font-weight: 700;
       margin: 0 0 8px;
     }
-    .card-desc {
+    .spot-desc {
       font-size: 13px;
       color: #444;
       margin: 0 0 12px;
     }
-    .card-meta {
-      border-top: 1px solid #f0f0f0;
-      padding-top: 10px;
+    .spot-sub {
       font-size: 12px;
       color: var(--muted);
-      line-height: 1.55;
     }
-    .card-footer {
-      padding: 12px 16px;
-      border-top: 1px solid #f0f0f0;
+    .spot-foot {
+      padding: 12px 18px;
+      border-top: 1px solid #f2f2f2;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-    }
-    .verify-btn {
-      border: 1px solid var(--border);
-      background: var(--warn-bg);
-      color: var(--warn-text);
       font-size: 12px;
-      padding: 5px 10px;
+    }
+    .check-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--muted);
+      font-size: 12px;
       cursor: pointer;
-      border-radius: 4px;
       font-family: inherit;
     }
-    .verify-btn.verified {
-      background: var(--ok-bg);
-      color: var(--ok-text);
-      border-color: #b7dfc2;
+    .check-btn.done {
+      color: #1e6b34;
       font-weight: 600;
     }
-    .map-link {
-      border: 1px solid var(--border);
-      background: #fff;
+    .map-btn {
       color: var(--text);
       text-decoration: none;
-      font-size: 12px;
-      padding: 5px 12px;
-      border-radius: 4px;
+      border-bottom: 1px solid var(--text);
+      padding-bottom: 1px;
     }
-    .map-link:hover {
-      background: var(--text);
-      color: #fff;
-    }
-    .empty-state {
+    .empty {
       grid-column: 1 / -1;
-      padding: 36px;
+      padding: 40px 20px;
       text-align: center;
-      border: 1px dashed var(--border);
       color: var(--muted);
-      font-size: 14px;
-      border-radius: 8px;
-    }
-    .chip {
       border: 1px solid var(--border);
-      background: #fff;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      cursor: pointer;
+      font-size: 14px;
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand-nav">
-      <div class="brand" id="resetBtn">WHERE TO GO 去哪玩</div>
-      <nav>
-        <button class="nav-btn" data-drawer="trace">資料來源說明 ⌄</button>
-        <button class="nav-btn" data-drawer="audit">人工查核規範 ⌄</button>
-      </nav>
+    <div class="brand-group">
+      <div class="brand" id="homeBtn">WHERE TO GO 去哪玩</div>
+      <div class="nav-links">
+        <button class="nav-btn" data-tab="source">資料來源</button>
+        <button class="nav-btn" data-tab="note">查核說明</button>
+      </div>
     </div>
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="搜尋景點、地區或關鍵字..." />
-      <span>🔍</span>
-    </div>
+    <input type="text" class="search-input" id="searchBox" placeholder="搜尋地名或景點..." />
   </header>
 
-  <div class="subbar">
-    <div id="breadcrumb">首頁 › 行程篩選</div>
-    <div class="subbar-right" id="statusLine">載入中...</div>
+  <div class="meta-strip">
+    <div id="pathText">首頁 / 全部</div>
+    <div id="metaText">載入中...</div>
   </div>
 
-  <div class="info-drawer" id="infoDrawer">
-    <div class="drawer-card" id="drawerContent"></div>
+  <div class="drawer" id="drawer">
+    <div class="drawer-box">
+      <span id="drawerText"></span>
+      <button class="btn-light" id="closeDrawer">收合</button>
+    </div>
   </div>
 
-  <section class="filter-section">
-    <div class="filter-bar">
-      <div class="field-group">
-        <label for="budgetInput">預算上限（元，留空不限）</label>
-        <input type="number" id="budgetInput" min="0" step="50" placeholder="例如 0、300、500" />
+  <section class="controls-wrap">
+    <div class="controls-row">
+      <div class="ctrl-item">
+        <label for="budgetInput">預算上限（元）</label>
+        <input type="number" id="budgetInput" min="0" step="50" placeholder="不限（可填 0、300）" />
       </div>
-      <div class="field-group">
-        <label for="durationSelect">停留時長</label>
+      <div class="ctrl-item">
+        <label for="durationSelect">停留時間</label>
         <select id="durationSelect">
           <option value="2h">2 小時（2 站）</option>
           <option value="half" selected>半日走走（3 站）</option>
@@ -437,101 +336,64 @@
           <option value="ALL">全部列出</option>
         </select>
       </div>
-      <div class="field-group">
-        <label for="timeSelect">出發時段</label>
-        <select id="timeSelect">
-          <option value="ALL">不限時段</option>
-          <option value="morning">上午</option>
-          <option value="afternoon">午後</option>
-          <option value="evening">傍晚</option>
-        </select>
-      </div>
-      <div class="field-group">
+      <div class="ctrl-item">
         <label for="citySelect">縣市</label>
         <select id="citySelect">
           <option value="ALL">全部縣市</option>
         </select>
       </div>
-      <div class="field-group">
-        <label for="styleSelect">類型</label>
-        <select id="styleSelect">
-          <option value="ALL">全部類型</option>
-          <option value="culture">文化古蹟</option>
-          <option value="nature">自然戶外</option>
-          <option value="indoor">室內展館</option>
-          <option value="leisure">休閒遊憩</option>
-        </select>
-      </div>
-    </div>
-    <div class="filter-footer">
-      <div id="filterSummary">載入景點中...</div>
-      <div class="btn-row">
-        <button class="primary-btn" id="pickBtn">換一組去處</button>
-        <button class="secondary-btn" id="clearBtn">清除條件</button>
+      <div class="ctrl-actions">
+        <button class="btn-dark" id="nextBtn">換一組去處</button>
+        <button class="btn-light" id="resetBtn">重設</button>
       </div>
     </div>
   </section>
 
-  <main class="container">
+  <main class="layout">
     <aside>
-      <ul class="sidebar-list" id="presetList"></ul>
-      <div class="boundary-box">
-        <h4>服務邊界</h4>
-        <ul>
-          <li>資料來自 TDX 觀光開放資料</li>
-          <li>每站附來源與查詢時間</li>
-          <li>提供 Google 地圖跳轉</li>
-          <li>不代訂、不收款</li>
-        </ul>
+      <ul class="side-list" id="quickList"></ul>
+      <div class="side-note">
+        <strong>說明</strong>
+        <p>公開景點資料彙整</p>
+        <p>附地圖與來源紀錄</p>
+        <p>不代訂、不收費</p>
       </div>
     </aside>
 
     <section>
-      <div class="main-header">
-        <div class="title-row">
-          <h1 id="planTitle">推薦去處</h1>
-          <span class="badge" id="countBadge">0 站</span>
-          <span class="badge" id="planBadge">待人工查核</span>
-        </div>
-        <p class="summary-text" id="planSummary"></p>
+      <div class="list-head">
+        <h1 id="headingTitle">今天去哪裡</h1>
+        <div class="list-count" id="countText"></div>
       </div>
-      <div class="cards-grid" id="cardsGrid"></div>
+      <div class="grid" id="grid"></div>
     </section>
   </main>
 
   <script>
-    const CLASS_CODE_MAP = {
+    const CLASS_MAP = {
       "1": "自然風景", "2": "休閒農業", "3": "溫泉", "4": "文化古蹟",
       "5": "生態教育", "6": "觀光工廠", "7": "商圈市集", "8": "宗教寺廟",
       "9": "藝術展館", "10": "森林遊樂區", "11": "國家公園", "12": "海岸海灣",
       "13": "湖泊潭池", "14": "步道登山", "15": "主題樂園", "16": "森林與自然景觀"
     };
 
-    const PRESETS = [
-      { id: "p-free", name: "0 元免門票", maxBudget: 0, duration: "half", time: "ALL", city: "ALL", style: "ALL" },
-      { id: "p-500", name: "500 元內半日", maxBudget: 500, duration: "half", time: "afternoon", city: "ALL", style: "ALL" },
-      { id: "p-morning", name: "上午自然戶外", maxBudget: "", duration: "half", time: "morning", city: "ALL", style: "nature" },
-      { id: "p-day", name: "一日行程（5站）", maxBudget: "", duration: "full", time: "morning", city: "ALL", style: "ALL" }
+    const QUICK = [
+      { id: "q1", label: "0 元免門票", budget: 0, duration: "half", city: "ALL" },
+      { id: "q2", label: "500 元內半日", budget: 500, duration: "half", city: "ALL" },
+      { id: "q3", label: "一日走走（5 站）", budget: "", duration: "full", city: "ALL" }
     ];
 
-    const STYLE_KEYWORDS = {
-      culture: ["文化", "古蹟", "歷史", "老街", "廟", "寺", "書院", "紀念", "文物", "眷村"],
-      nature: ["自然", "生態", "風景", "公園", "山", "步道", "海", "溪", "湖", "森林", "瀑布", "濕地", "遊樂區"],
-      indoor: ["館", "展覽", "藝文", "文創", "園區", "中心", "藝術", "美學", "圖書", "故事"],
-      leisure: ["遊憩", "休閒", "市集", "碼頭", "廣場", "農場", "觀光工廠", "街區", "夜市"]
-    };
+    const LIMIT = { "2h": 2, "half": 3, "full": 5, "ALL": 30 };
 
-    const DURATION_LIMIT = { "2h": 2, "half": 3, "full": 5, "ALL": 24 };
-
-    function formatCategory(rawCat) {
-      const s = String(rawCat || "").trim();
-      if (!s) return "觀光景點";
-      if (CLASS_CODE_MAP[s]) return CLASS_CODE_MAP[s];
-      if (/^\d+$/.test(s)) return "觀光景點";
+    function catName(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "景點";
+      if (CLASS_MAP[s]) return CLASS_MAP[s];
+      if (/^\d+$/.test(s)) return "景點";
       return s;
     }
 
-    function getStopBudget(stop) {
+    function estCost(stop) {
       if (typeof stop.estimated_cost === "number") return stop.estimated_cost;
       if (stop.budget_tier === "free") return 0;
       if (stop.budget_tier === "under_500") return 150;
@@ -542,282 +404,187 @@
       stops: [],
       sourceMode: "",
       generatedAt: "",
-      activePresetId: null,
-      maxBudget: "",
+      activeQuick: null,
+      budget: "",
       duration: "half",
-      time: "ALL",
       city: "ALL",
-      style: "ALL",
-      searchQuery: "",
+      q: "",
       offset: 0,
-      openDrawer: null,
-      verifiedMap: JSON.parse(localStorage.getItem("wtg_verified_map") || "{}")
+      tab: null,
+      checked: JSON.parse(localStorage.getItem("wtg_checked") || "{}")
     };
 
-    async function loadPlanData() {
-      const paths = ["./data/draft_plans.json", "./where-to-go-mvp/data/draft_plans.json"];
-      for (const p of paths) {
+    async function init() {
+      for (const p of ["./data/draft_plans.json", "./where-to-go-mvp/data/draft_plans.json"]) {
         try {
-          const res = await fetch(p, { cache: "no-store" });
-          if (!res.ok) continue;
-          const json = await res.json();
-          const stops = json.stops || (json.plans && json.plans[0] && json.plans[0].stops) || [];
-          if (stops.length > 0) {
+          const r = await fetch(p, { cache: "no-store" });
+          if (!r.ok) continue;
+          const j = await r.json();
+          const stops = j.stops || (j.plans && j.plans[0] && j.plans[0].stops) || [];
+          if (stops.length) {
             state.stops = stops;
-            state.sourceMode = json.source_mode || json.generation_mode || "TDX 已連線";
-            state.generatedAt = json.generated_at || "";
-            populateCities();
-            renderAll();
+            state.sourceMode = j.source_mode || "TDX";
+            state.generatedAt = j.generated_at || "";
+            fillCities();
+            render();
             return;
           }
         } catch (e) {}
       }
-      state.sourceMode = "無資料";
-      renderAll();
+      render();
     }
 
-    function populateCities() {
-      const select = document.getElementById("citySelect");
+    function fillCities() {
+      const sel = document.getElementById("citySelect");
       const cities = [...new Set(state.stops.map(s => s.city || (s.area || "").slice(0, 3)).filter(Boolean))];
-      select.innerHTML = `<option value="ALL">全部縣市</option>` +
-        cities.map(c => `<option value="${c}">${c}</option>`).join("");
+      sel.innerHTML = `<option value="ALL">全部縣市</option>` + cities.map(c => `<option value="${c}">${c}</option>`).join("");
     }
 
-    function renderSidebar() {
-      const list = document.getElementById("presetList");
-      list.innerHTML = PRESETS.map(p => `
-        <li class="sidebar-item ${p.id === state.activePresetId ? "active" : ""}" data-id="${p.id}">
-          <span>${p.name}</span>
+    function renderQuick() {
+      const ul = document.getElementById("quickList");
+      ul.innerHTML = QUICK.map(item => `
+        <li class="side-item ${item.id === state.activeQuick ? "active" : ""}" data-id="${item.id}">
+          <span>${item.label}</span>
           <span>›</span>
         </li>
       `).join("");
-      list.querySelectorAll(".sidebar-item").forEach(el => {
-        el.onclick = () => {
-          const p = PRESETS.find(x => x.id === el.dataset.id);
-          if (!p) return;
-          state.activePresetId = p.id;
-          state.maxBudget = p.maxBudget;
-          state.duration = p.duration;
-          state.time = p.time;
-          state.city = p.city;
-          state.style = p.style;
+      ul.querySelectorAll(".side-item").forEach(li => {
+        li.onclick = () => {
+          const item = QUICK.find(x => x.id === li.dataset.id);
+          if (!item) return;
+          state.activeQuick = item.id;
+          state.budget = item.budget;
+          state.duration = item.duration;
+          state.city = item.city;
           state.offset = 0;
-          syncInputs();
-          renderAll();
+          syncForm();
+          render();
         };
       });
     }
 
-    function syncInputs() {
-      document.getElementById("budgetInput").value = state.maxBudget === "" ? "" : state.maxBudget;
+    function syncForm() {
+      document.getElementById("budgetInput").value = state.budget === "" ? "" : state.budget;
       document.getElementById("durationSelect").value = state.duration;
-      document.getElementById("timeSelect").value = state.time;
       document.getElementById("citySelect").value = state.city;
-      document.getElementById("styleSelect").value = state.style;
     }
 
     function renderDrawer() {
-      const drawer = document.getElementById("infoDrawer");
-      const content = document.getElementById("drawerContent");
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.drawer === state.openDrawer);
-      });
-      if (!state.openDrawer) {
-        drawer.classList.remove("open");
-        return;
-      }
-      drawer.classList.add("open");
-      if (state.openDrawer === "trace") {
-        content.innerHTML = `
-          <div class="drawer-header"><span>資料來源說明</span><button class="chip" id="closeDrawer">關閉</button></div>
-          <div>景點與收費資料取自 TDX 觀光開放資料，實際營業時段與票價仍以各景點官方公告為準。</div>
-        `;
-      } else if (state.openDrawer === "audit") {
-        content.innerHTML = `
-          <div class="drawer-header"><span>人工查核規範</span><button class="chip" id="closeDrawer">關閉</button></div>
-          <div>點擊卡片左下角「待人工查核」可記錄出發前是否已再次核對現場狀態。</div>
-        `;
-      }
-      const closeBtn = document.getElementById("closeDrawer");
-      if (closeBtn) closeBtn.onclick = () => { state.openDrawer = null; renderDrawer(); };
+      const el = document.getElementById("drawer");
+      const txt = document.getElementById("drawerText");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+      if (!state.tab) { el.classList.remove("open"); return; }
+      el.classList.add("open");
+      txt.textContent = state.tab === "source"
+        ? `資料來源：${state.sourceMode || "TDX 政府開放資料"}，更新時間：${state.generatedAt || "—"}。實際票價與開放時段以官方公告為準。`
+        : "出門前可點「開啟地圖」確認最新路況與營業時間，點「尚未查核」可自行切換成已確認。";
     }
 
-    function filterStops() {
-      const budgetLimit = state.maxBudget === "" || Number.isNaN(Number(state.maxBudget))
-        ? null
-        : Number(state.maxBudget);
-
-      let pool = state.stops.filter(stop => {
-        const stopCity = stop.city || (stop.area || "").slice(0, 3);
-        const catLabel = formatCategory(stop.category);
-        const text = `${stop.name} ${catLabel} ${stop.area} ${stop.description || ""} ${stop.fee_info || ""}`.toLowerCase();
-
-        if (state.city !== "ALL" && stopCity !== state.city) return false;
-
-        if (budgetLimit !== null) {
-          const cost = getStopBudget(stop);
-          if (cost !== null && cost > budgetLimit) return false;
-          if (budgetLimit === 0 && stop.budget_tier !== "free") return false;
+    function pickStops() {
+      const maxB = state.budget === "" || Number.isNaN(Number(state.budget)) ? null : Number(state.budget);
+      let list = state.stops.filter(s => {
+        const c = s.city || (s.area || "").slice(0, 3);
+        const hay = `${s.name} ${catName(s.category)} ${s.area} ${s.description || ""}`.toLowerCase();
+        if (state.city !== "ALL" && c !== state.city) return false;
+        if (maxB !== null) {
+          const cost = estCost(s);
+          if (cost !== null && cost > maxB) return false;
+          if (maxB === 0 && s.budget_tier !== "free") return false;
         }
-
-        if (state.style !== "ALL") {
-          const kws = STYLE_KEYWORDS[state.style] || [];
-          if (!kws.some(k => text.includes(k.toLowerCase()))) return false;
-        }
-
-        if (state.searchQuery && !text.includes(state.searchQuery.toLowerCase())) return false;
+        if (state.q && !hay.includes(state.q.toLowerCase())) return false;
         return true;
       });
-
-      if (state.time === "evening") {
-        pool.sort((a, b) => {
-          const score = s => /夜市|碼頭|河|景|廣場|市集|公園/.test(`${s.name}${s.description || ""}`) ? 1 : 0;
-          return score(b) - score(a);
-        });
-      } else if (state.time === "morning") {
-        pool.sort((a, b) => {
-          const score = s => /公園|步道|古蹟|自然|山|寺|園區/.test(`${s.name}${s.description || ""}`) ? 1 : 0;
-          return score(b) - score(a);
-        });
+      const total = list.length;
+      const cap = LIMIT[state.duration] || 30;
+      if (total > cap && state.duration !== "ALL") {
+        const start = (state.offset * cap) % total;
+        list = list.slice(start).concat(list.slice(0, start)).slice(0, cap);
       }
-
-      const totalMatched = pool.length;
-      const limit = DURATION_LIMIT[state.duration] || 24;
-      if (totalMatched > limit && state.duration !== "ALL") {
-        const start = (state.offset * limit) % totalMatched;
-        const rotated = pool.slice(start).concat(pool.slice(0, start));
-        pool = rotated.slice(0, limit);
-      }
-
-      return { selected: pool, totalMatched };
+      return { list, total };
     }
 
-    function renderMain() {
-      const { selected, totalMatched } = filterStops();
-      const budgetText = state.maxBudget === "" ? "不限預算" : `預算 ${state.maxBudget} 元以內`;
-      const cityText = state.city === "ALL" ? "全台" : state.city;
-      const durText = { "2h": "2 小時", "half": "半日走走", "full": "一日行程", "ALL": "全部" }[state.duration];
+    function render() {
+      renderQuick();
+      renderDrawer();
+      const { list, total } = pickStops();
+      const cityLabel = state.city === "ALL" ? "全台" : state.city;
+      const budgetLabel = state.budget === "" ? "不限預算" : `${state.budget} 元內`;
 
-      document.getElementById("breadcrumb").textContent = `首頁 › ${cityText} › ${budgetText}`;
-      document.getElementById("statusLine").textContent = `${state.sourceMode} ｜ 共 ${state.stops.length} 筆 ｜ ${state.generatedAt}`;
-      document.getElementById("planTitle").textContent = `${cityText}・${budgetText}`;
-      document.getElementById("countBadge").textContent = `符合 ${totalMatched} 筆，顯示 ${selected.length} 站`;
-      document.getElementById("planSummary").textContent = `條件：${budgetText}、${durText}。按「換一組去處」可切換下一批符合條件的景點。`;
-      document.getElementById("filterSummary").textContent = `目前共找到 ${totalMatched} 筆符合條件的景點`;
+      document.getElementById("pathText").textContent = `首頁 / ${cityLabel} / ${budgetLabel}`;
+      document.getElementById("metaText").textContent = `${state.stops.length} 筆資料 · ${state.generatedAt}`;
+      document.getElementById("headingTitle").textContent = `${cityLabel}・${budgetLabel}`;
+      document.getElementById("countText").textContent = `符合 ${total} 筆，顯示 ${list.length} 站`;
 
-      const grid = document.getElementById("cardsGrid");
-      if (selected.length === 0) {
-        grid.innerHTML = `<div class="empty-state">沒有符合目前條件的景點，請調高預算上限或按「清除條件」。</div>`;
+      const grid = document.getElementById("grid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty">找不到符合的景點，試試放寬預算或按「重設」。</div>`;
         return;
       }
 
-      grid.innerHTML = selected.map((stop, i) => {
-        const key = `${stop.name}_${stop.order || i}`;
-        const isVerified = !!state.verifiedMap[key];
-        const catLabel = formatCategory(stop.category);
-        const mapUrl = stop.google_maps_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.name + " " + (stop.area || ""))}`;
+      grid.innerHTML = list.map((s, idx) => {
+        const key = `${s.name}_${s.order || idx}`;
+        const done = !!state.checked[key];
+        const mapUrl = s.google_maps_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name + " " + (s.area || ""))}`;
         return `
-          <article class="card">
+          <article class="spot-card">
             <div>
-              <div class="card-hero">
-                <span class="stop-tag">STOP ${String(i + 1).padStart(2, "0")}</span>
-                <span class="city-pill">${stop.city || (stop.area || "").slice(0, 3) || "台灣"}</span>
-                <div class="hero-cat">${catLabel}</div>
-                <div class="hero-area">${stop.area || "台灣"}</div>
+              <div class="spot-top">
+                <div class="spot-kicker">${catName(s.category)}</div>
+                <div class="spot-place">${s.area || cityLabel}</div>
               </div>
-              <div class="card-body">
-                <div class="card-title">${stop.name}</div>
-                <p class="card-desc">${stop.description || "TDX 公開景點資料，出發前可點地圖確認最新資訊。"}</p>
-                <div class="card-meta">
-                  <div>收費說明：${stop.fee_info || "依現場公告為準"}</div>
-                  <div>來源：${stop.source || "TDX 政府開放資料"}</div>
-                  <div>查詢：${stop.queried_at || state.generatedAt}</div>
-                </div>
+              <div class="spot-main">
+                <h2 class="spot-name">${s.name}</h2>
+                <p class="spot-desc">${s.description || "交通部觀光署公開景點資料。"}</p>
+                <div class="spot-sub">${s.fee_info || "依現場公告"}</div>
               </div>
             </div>
-            <div class="card-footer">
-              <button class="verify-btn ${isVerified ? "verified" : ""}" data-verify="${key}">
-                ${isVerified ? "✓ 已人工查核" : "待人工查核"}
-              </button>
-              <a class="map-link" href="${mapUrl}" target="_blank" rel="noopener noreferrer">開啟地圖</a>
+            <div class="spot-foot">
+              <button class="check-btn ${done ? "done" : ""}" data-k="${key}">${done ? "已查核" : "尚未查核"}</button>
+              <a class="map-btn" href="${mapUrl}" target="_blank" rel="noopener noreferrer">開啟地圖</a>
             </div>
           </article>
         `;
       }).join("");
 
-      grid.querySelectorAll("[data-verify]").forEach(btn => {
+      grid.querySelectorAll("[data-k]").forEach(btn => {
         btn.onclick = () => {
-          const k = btn.dataset.verify;
-          state.verifiedMap[k] = !state.verifiedMap[k];
-          localStorage.setItem("wtg_verified_map", JSON.stringify(state.verifiedMap));
-          renderMain();
+          const k = btn.dataset.k;
+          state.checked[k] = !state.checked[k];
+          localStorage.setItem("wtg_checked", JSON.stringify(state.checked));
+          render();
         };
       });
     }
 
-    function renderAll() {
-      renderSidebar();
-      renderDrawer();
-      renderMain();
-    }
-
     document.getElementById("budgetInput").addEventListener("input", e => {
-      state.activePresetId = null;
-      state.maxBudget = e.target.value.trim();
+      state.activeQuick = null;
+      state.budget = e.target.value.trim();
       state.offset = 0;
-      renderAll();
+      render();
     });
-
-    ["durationSelect", "timeSelect", "citySelect", "styleSelect"].forEach(id => {
+    ["durationSelect", "citySelect"].forEach(id => {
       document.getElementById(id).addEventListener("change", () => {
-        state.activePresetId = null;
+        state.activeQuick = null;
         state.duration = document.getElementById("durationSelect").value;
-        state.time = document.getElementById("timeSelect").value;
         state.city = document.getElementById("citySelect").value;
-        state.style = document.getElementById("styleSelect").value;
         state.offset = 0;
-        renderAll();
+        render();
       });
     });
-
-    document.getElementById("pickBtn").onclick = () => {
-      state.offset += 1;
-      renderMain();
-    };
-
-    document.getElementById("clearBtn").onclick = () => {
-      state.activePresetId = null;
-      state.maxBudget = "";
-      state.duration = "half";
-      state.time = "ALL";
-      state.city = "ALL";
-      state.style = "ALL";
-      state.searchQuery = "";
-      state.offset = 0;
-      document.getElementById("searchInput").value = "";
-      syncInputs();
-      renderAll();
-    };
-
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.onclick = () => {
-        const target = btn.dataset.drawer;
-        state.openDrawer = state.openDrawer === target ? null : target;
-        renderDrawer();
-      };
-    });
-
-    document.getElementById("searchInput").addEventListener("input", e => {
-      state.searchQuery = e.target.value.trim();
-      state.offset = 0;
-      renderMain();
-    });
-
+    document.getElementById("nextBtn").onclick = () => { state.offset += 1; render(); };
     document.getElementById("resetBtn").onclick = () => {
-      document.getElementById("clearBtn").click();
+      state.activeQuick = null; state.budget = ""; state.duration = "half"; state.city = "ALL"; state.q = ""; state.offset = 0;
+      document.getElementById("searchBox").value = "";
+      syncForm(); render();
     };
+    document.getElementById("homeBtn").onclick = () => document.getElementById("resetBtn").click();
+    document.getElementById("searchBox").addEventListener("input", e => { state.q = e.target.value.trim(); state.offset = 0; render(); });
+    document.querySelectorAll(".nav-btn").forEach(b => {
+      b.onclick = () => { state.tab = state.tab === b.dataset.tab ? null : b.dataset.tab; renderDrawer(); };
+    });
+    document.getElementById("closeDrawer").onclick = () => { state.tab = null; renderDrawer(); };
 
-    loadPlanData();
+    init();
   </script>
 </body>
 </html>
