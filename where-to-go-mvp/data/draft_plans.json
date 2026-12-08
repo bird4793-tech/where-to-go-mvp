@@ -7,7 +7,7 @@
     "lowest_price_guarantee": false,
     "login_required": false
   },
-  "generated_at": "2026-12-08T11:56:14+08:00",
+  "generated_at": "2026-12-08T14:02:34+08:00",
   "generator_used": "Local Rule Fallback（尚未設定 Groq / Gemini 金鑰）",
   "plans": [
     {
