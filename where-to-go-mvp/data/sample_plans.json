@@ -1,0 +1,37 @@
+{
+  "project": "去哪玩",
+  "mvp_scope": {
+    "booking": false,
+    "payment": false,
+    "lowest_price_guarantee": false,
+    "login_required": false
+  },
+  "plans": [
+    {
+      "plan_id": "plan-001",
+      "theme": "半日慢走與老街小吃",
+      "area": "台北市／大稻埕",
+      "summary": "以步行串聯老街建築與在地小吃，適合不想趕行程、只求半日輕鬆散步的組合。",
+      "stops": [
+        {
+          "order": 1,
+          "name": "迪化街一段",
+          "category": "街區散步",
+          "source": "TDX 政府開放資料",
+          "queried_at": "2026-12-08T11:40:30+08:00",
+          "verified_by": "human_review_pending",
+          "google_maps_url": "https://www.google.com/maps/search/?api=1&query=%E8%BF%AA%E5%8C%96%E8%A1%97%E4%B8%80%E6%AE%B5%20%E5%8F%B0%E5%8C%97"
+        },
+        {
+          "order": 2,
+          "name": "永樂市場",
+          "category": "在地小吃",
+          "source": "TDX 政府開放資料",
+          "queried_at": "2026-12-08T11:40:30+08:00",
+          "verified_by": "human_review_pending",
+          "google_maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%B0%B8%E6%A8%82%E5%B8%82%E5%A0%B4%20%E5%8F%B0%E5%8C%97"
+        }
+      ]
+    }
+  ]
+}

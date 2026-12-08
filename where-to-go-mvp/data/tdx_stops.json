@@ -1,0 +1,37 @@
+{
+  "project": "去哪玩",
+  "source_mode": "TDX 模擬測試資料（尚未設定 TDX 金鑰）",
+  "generated_at": "2026-12-08T11:45:42+08:00",
+  "stops": [
+    {
+      "order": 1,
+      "name": "大稻埕碼頭貨櫃市集",
+      "category": "河岸散步",
+      "area": "台北市大同區",
+      "source": "TDX 模擬測試資料（尚未設定 TDX 金鑰）",
+      "queried_at": "2026-12-08T11:45:42+08:00",
+      "verified_by": "human_review_pending",
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E7%A8%BB%E5%9F%95%E7%A2%BC%E9%A0%AD%E8%B2%A8%E6%AB%83%E5%B8%82%E9%9B%86%20%E5%8F%B0%E5%8C%97"
+    },
+    {
+      "order": 2,
+      "name": "松山文創園區",
+      "category": "藝文空間",
+      "area": "台北市信義區",
+      "source": "TDX 模擬測試資料（尚未設定 TDX 金鑰）",
+      "queried_at": "2026-12-08T11:45:42+08:00",
+      "verified_by": "human_review_pending",
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=%E6%9D%BE%E5%B1%B1%E6%96%87%E5%89%B5%E5%9C%92%E5%8D%80%20%E5%8F%B0%E5%8C%97"
+    },
+    {
+      "order": 3,
+      "name": "剝皮寮歷史街區",
+      "category": "老街文化",
+      "area": "台北市萬華區",
+      "source": "TDX 模擬測試資料（尚未設定 TDX 金鑰）",
+      "queried_at": "2026-12-08T11:45:42+08:00",
+      "verified_by": "human_review_pending",
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=%E5%89%9D%E7%9A%AE%E5%AF%AE%E6%AD%B7%E5%8F%B2%E8%A1%97%E5%8D%80%20%E5%8F%B0%E5%8C%97"
+    }
+  ]
+}
