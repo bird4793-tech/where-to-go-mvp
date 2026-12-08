@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WHERE TO GO 去哪玩｜個人化旅遊決策助手 MVP</title>
+  <title>WHERE TO GO 去哪玩｜時間＋預算一鍵決策助手 MVP</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -11,13 +11,14 @@
       --border: #e5e5e5;
       --text: #111111;
       --muted: #666666;
-      --accent: #111111;
       --ok-bg: #eef7f0;
       --ok-text: #1e6b34;
       --warn-bg: #f3f3f3;
       --warn-text: #444444;
       --tag-bg: #eef2ff;
       --tag-text: #2744a3;
+      --cta-bg: #111111;
+      --cta-text: #ffffff;
     }
     * { box-sizing: border-box; }
     body {
@@ -43,7 +44,7 @@
     .brand-nav {
       display: flex;
       align-items: center;
-      gap: 28px;
+      gap: 24px;
       flex-wrap: wrap;
     }
     .brand {
@@ -54,7 +55,7 @@
     }
     nav {
       display: flex;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
     .nav-btn {
@@ -78,7 +79,7 @@
       border-radius: 999px;
       padding: 6px 14px;
       background: var(--surface);
-      min-width: 240px;
+      min-width: 220px;
     }
     .search-box input {
       border: none;
@@ -133,7 +134,7 @@
     .decision-panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 20px 24px;
     }
     .decision-top {
@@ -146,7 +147,7 @@
     }
     .decision-top h2 {
       margin: 0;
-      font-size: 16px;
+      font-size: 17px;
     }
     .decision-hint {
       font-size: 12px;
@@ -154,10 +155,10 @@
     }
     .decision-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
     }
-    @media (max-width: 900px) {
+    @media (max-width: 1024px) {
       .decision-grid { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 520px) {
@@ -174,7 +175,7 @@
       color: #333;
     }
     .field-group select {
-      padding: 9px 12px;
+      padding: 9px 10px;
       border: 1px solid var(--border);
       border-radius: 6px;
       background: #fff;
@@ -196,7 +197,7 @@
       color: #222;
       background: #fff;
       border: 1px solid var(--border);
-      padding: 8px 14px;
+      padding: 9px 14px;
       border-radius: 6px;
       flex: 1;
       min-width: 240px;
@@ -204,24 +205,25 @@
     .btn-row {
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
-    .primary-btn {
-      background: var(--text);
-      color: #fff;
-      border: 1px solid var(--text);
-      padding: 8px 16px;
+    .decide-cta-btn {
+      background: var(--cta-bg);
+      color: var(--cta-text);
+      border: 1px solid var(--cta-bg);
+      padding: 9px 18px;
       border-radius: 6px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       font-family: inherit;
     }
-    .primary-btn:hover { opacity: 0.88; }
+    .decide-cta-btn:hover { opacity: 0.9; }
     .secondary-btn {
       background: #fff;
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 14px;
+      padding: 9px 14px;
       border-radius: 6px;
       font-size: 13px;
       cursor: pointer;
@@ -326,7 +328,7 @@
     }
     .card-hero {
       background: var(--surface);
-      padding: 26px 16px 24px;
+      padding: 26px 16px 22px;
       text-align: center;
       position: relative;
       border-bottom: 1px solid #efefef;
@@ -340,7 +342,6 @@
       font-size: 11px;
       font-family: monospace;
       padding: 3px 8px;
-      letter-spacing: 0.5px;
     }
     .city-pill {
       position: absolute;
@@ -381,7 +382,7 @@
       padding-top: 10px;
       font-size: 12px;
       color: var(--muted);
-      line-height: 1.5;
+      line-height: 1.55;
     }
     .card-footer {
       padding: 12px 16px;
@@ -444,7 +445,7 @@
     <div class="brand-nav">
       <div class="brand" id="resetBtn">WHERE TO GO 去哪玩</div>
       <nav>
-        <button class="nav-btn" data-drawer="trace">可追溯說明 ⌄</button>
+        <button class="nav-btn" data-drawer="trace">資料來源與時間預算說明 ⌄</button>
         <button class="nav-btn" data-drawer="audit">人工查核規範 ⌄</button>
       </nav>
     </div>
@@ -455,7 +456,7 @@
   </header>
 
   <div class="subbar">
-    <div id="breadcrumb">首頁 › 條件決策引擎 › 全部推薦路線</div>
+    <div id="breadcrumb">首頁 › 時間與預算決策引擎</div>
     <div class="subbar-right" id="statusLine">載入 TDX 資料中...</div>
   </div>
 
@@ -466,50 +467,59 @@
   <section class="decision-section">
     <div class="decision-panel">
       <div class="decision-top">
-        <h2>🧭 旅遊條件決策引擎</h2>
-        <span class="decision-hint">設定地點、停留時長、旅遊風格與出發時段，系統自動篩選並組裝最適站數</span>
+        <h2>🧭 時間 × 預算 × 條件決策引擎</h2>
+        <span class="decision-hint">選好時間與預算，直接按「幫我決定去哪玩！」即可產出對應站點</span>
       </div>
       <div class="decision-grid">
         <div class="field-group">
-          <label for="citySelect">1. 目的地縣市</label>
+          <label for="budgetSelect">1. 預算區間</label>
+          <select id="budgetSelect">
+            <option value="ALL">不限預算</option>
+            <option value="free">免費 / 免門票優先</option>
+            <option value="under_500">500 元內小資</option>
+            <option value="over_500">500 元以上 / 深度體驗</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="durationSelect">2. 停留時長</label>
+          <select id="durationSelect">
+            <option value="2h">快閃 2 小時（2 站）</option>
+            <option value="half" selected>半日輕鬆走（3 站）</option>
+            <option value="full">一日深度遊（5 站）</option>
+            <option value="ALL">不限站數</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="timeSelect">3. 出發時段</label>
+          <select id="timeSelect">
+            <option value="ALL">隨時出發</option>
+            <option value="morning">上午出發（09:00–12:00）</option>
+            <option value="afternoon">午後悠閒（13:00–16:30）</option>
+            <option value="evening">傍晚時段（17:00 後）</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="citySelect">4. 目的地縣市</label>
           <select id="citySelect">
             <option value="ALL">全部縣市（不限）</option>
           </select>
         </div>
         <div class="field-group">
-          <label for="durationSelect">2. 預計停留時長</label>
-          <select id="durationSelect">
-            <option value="ALL">不限時長（顯示全部符合）</option>
-            <option value="2h">快閃 2 小時（精選 2 站）</option>
-            <option value="half" selected>半日輕鬆走（建議 3 站）</option>
-            <option value="full">一日深度遊（建議 5 站）</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label for="styleSelect">3. 旅遊風格偏好</label>
+          <label for="styleSelect">5. 旅遊風格</label>
           <select id="styleSelect">
-            <option value="ALL">不限風格（綜合探索）</option>
+            <option value="ALL">不限風格</option>
             <option value="culture">文化古蹟與老街</option>
             <option value="nature">自然生態與戶外</option>
-            <option value="indoor">藝文展館與室內備案</option>
+            <option value="indoor">藝文展館與室內</option>
             <option value="leisure">休閒遊憩與市集</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label for="timeSelect">4. 預計出發時段</label>
-          <select id="timeSelect">
-            <option value="ALL">隨時出發</option>
-            <option value="morning">上午出發（09:00–12:00）</option>
-            <option value="afternoon">午後悠閒（13:00–16:30）</option>
-            <option value="evening">傍晚夜景（17:00 後）</option>
           </select>
         </div>
       </div>
       <div class="decision-actions">
         <div class="decision-reason" id="decisionReason">正在分析景點資料庫...</div>
         <div class="btn-row">
-          <button class="secondary-btn" id="shuffleBtn">換一批組合 ↻</button>
-          <button class="primary-btn" id="clearCondBtn">重設條件</button>
+          <button class="decide-cta-btn" id="decideNowBtn">🎯 幫我決定去哪玩！</button>
+          <button class="secondary-btn" id="clearCondBtn">重設條件</button>
         </div>
       </div>
     </div>
@@ -521,8 +531,8 @@
       <div class="boundary-box">
         <h4>MVP 服務邊界</h4>
         <ul>
-          <li>串接 TDX 觀光開放資料</li>
-          <li>每站附來源與查詢時間</li>
+          <li>串接 TDX Attraction／ServiceTime／AttractionFee</li>
+          <li>每站附營運時間、收費說明與查詢時間</li>
           <li>提供 Google 地圖跳轉</li>
           <li>不代訂／不收款／無低價保證</li>
           <li>免註冊、免登入即可使用</li>
@@ -533,7 +543,7 @@
     <section>
       <div class="main-header">
         <div class="title-row">
-          <h1 id="planTitle">個人化行程決策結果</h1>
+          <h1 id="planTitle">今日推薦去處</h1>
           <span class="badge highlight" id="countBadge">計算中</span>
           <span class="badge" id="planBadge">待人工查核</span>
         </div>
@@ -545,11 +555,10 @@
 
   <script>
     const QUICK_PRESETS = [
-      { id: "custom", name: "目前條件組合", city: "ALL", duration: "half", style: "ALL", time: "ALL" },
-      { id: "taipei-half", name: "台北半日輕旅行", city: "台北市", duration: "half", style: "ALL", time: "afternoon" },
-      { id: "culture-walk", name: "文化古蹟與老街探索", city: "ALL", duration: "half", style: "culture", time: "morning" },
-      { id: "rainy-indoor", name: "雨天備案・室內展館", city: "ALL", duration: "2h", style: "indoor", time: "afternoon" },
-      { id: "nature-day", name: "自然戶外一日路線", city: "ALL", duration: "full", style: "nature", time: "morning" }
+      { id: "quick-free-half", name: "免費＋半日輕鬆走", budget: "free", duration: "half", time: "afternoon", city: "ALL", style: "ALL" },
+      { id: "quick-500-2h", name: "500元內＋快閃2小時", budget: "under_500", duration: "2h", time: "afternoon", city: "ALL", style: "ALL" },
+      { id: "quick-morning-nature", name: "上午出發＋自然戶外", budget: "ALL", duration: "half", time: "morning", city: "ALL", style: "nature" },
+      { id: "quick-full-day", name: "一日深度遊（5站）", budget: "ALL", duration: "full", time: "morning", city: "ALL", style: "ALL" }
     ];
 
     const STYLE_KEYWORDS = {
@@ -559,51 +568,24 @@
       leisure: ["遊憩", "休閒", "市集", "碼頭", "廣場", "農場", "觀光工廠", "街區", "夜市"]
     };
 
-    const DURATION_LIMIT = {
-      "2h": 2,
-      "half": 3,
-      "full": 5,
-      "ALL": 24
-    };
+    const DURATION_LIMIT = { "2h": 2, "half": 3, "full": 5, "ALL": 24 };
 
     const FALLBACK_DATA = {
       source_mode: "fallback | 本地備援顯示",
-      generated_at: "2026-12-08T17:00:00+08:00",
+      generated_at: "2026-12-08T17:40:00+08:00",
       stops: [
         {
           order: 1,
-          name: "大稻埕碼頭貨櫃市集",
-          city: "台北市",
-          category: "河岸散步",
-          area: "台北市大同區",
-          description: "淡水河畔夕陽散步與貨櫃餐飲市集，適合傍晚輕鬆走訪。",
-          open_time: "平日 16:00–22:00 / 假日 12:00–22:00",
-          source: "TDX 模擬測試資料",
-          queried_at: "2026-12-08T17:00:00+08:00",
-          verified_by: "human_review_pending"
-        },
-        {
-          order: 2,
           name: "松山文創園區",
           city: "台北市",
           category: "藝文空間",
           area: "台北市信義區",
           description: "古蹟菸廠轉型文創與展覽聚落，室內展間多，適合作為雨天備案。",
           open_time: "08:00–22:00",
+          budget_tier: "free",
+          fee_info: "園區免費，特展依各展館公告",
           source: "TDX 模擬測試資料",
-          queried_at: "2026-12-08T17:00:00+08:00",
-          verified_by: "human_review_pending"
-        },
-        {
-          order: 3,
-          name: "剝皮寮歷史街區",
-          city: "台北市",
-          category: "老街文化",
-          area: "台北市萬華區",
-          description: "保留清代至日治時期街屋風貌的歷史建築群與文化展演空間。",
-          open_time: "09:00–18:00",
-          source: "TDX 模擬測試資料",
-          queried_at: "2026-12-08T17:00:00+08:00",
+          queried_at: "2026-12-08T17:40:00+08:00",
           verified_by: "human_review_pending"
         }
       ]
@@ -613,11 +595,12 @@
       stops: [],
       sourceMode: "",
       generatedAt: "",
-      activePresetId: "custom",
-      city: "ALL",
+      activePresetId: null,
+      budget: "ALL",
       duration: "half",
-      style: "ALL",
       time: "ALL",
+      city: "ALL",
+      style: "ALL",
       searchQuery: "",
       offset: 0,
       openDrawer: null,
@@ -625,10 +608,7 @@
     };
 
     async function loadPlanData() {
-      const candidatePaths = [
-        "./data/draft_plans.json",
-        "./where-to-go-mvp/data/draft_plans.json"
-      ];
+      const candidatePaths = ["./data/draft_plans.json", "./where-to-go-mvp/data/draft_plans.json"];
       for (const path of candidatePaths) {
         try {
           const res = await fetch(path, { cache: "no-store" });
@@ -672,10 +652,11 @@
           const preset = QUICK_PRESETS.find(x => x.id === el.dataset.preset);
           if (!preset) return;
           state.activePresetId = preset.id;
-          state.city = preset.city;
+          state.budget = preset.budget;
           state.duration = preset.duration;
-          state.style = preset.style;
           state.time = preset.time;
+          state.city = preset.city;
+          state.style = preset.style;
           state.offset = 0;
           syncControlsFromState();
           renderAll();
@@ -684,10 +665,11 @@
     }
 
     function syncControlsFromState() {
-      document.getElementById("citySelect").value = state.city;
+      document.getElementById("budgetSelect").value = state.budget;
       document.getElementById("durationSelect").value = state.duration;
-      document.getElementById("styleSelect").value = state.style;
       document.getElementById("timeSelect").value = state.time;
+      document.getElementById("citySelect").value = state.city;
+      document.getElementById("styleSelect").value = state.style;
     }
 
     function renderDrawer() {
@@ -703,13 +685,13 @@
       drawer.classList.add("open");
       if (state.openDrawer === "trace") {
         content.innerHTML = `
-          <div class="drawer-header"><span>資料可追溯性說明（Data Provenance）</span><button class="chip" id="closeDrawer">關閉</button></div>
-          <div>每張景點卡片皆保留原始資料來源（TDX 交通部觀光署開放資料）、查詢時間戳記與 Google 地圖外部查核連結，確保所有推薦站點皆有真實公開資料依據。</div>
+          <div class="drawer-header"><span>資料來源、營運時間與預算說明</span><button class="chip" id="closeDrawer">關閉</button></div>
+          <div>資料串接 TDX 觀光服務的 Attraction（景點基本資料）、ServiceTime（營運時間）與 AttractionFee（收費資料），並於缺漏時以合理分類標籤補充；實際票價與營業時間仍以官方公告為準。</div>
         `;
       } else if (state.openDrawer === "audit") {
         content.innerHTML = `
           <div class="drawer-header"><span>人工查核規範（Human-in-the-Loop）</span><button class="chip" id="closeDrawer">關閉</button></div>
-          <div>系統依條件自動篩選與排序後，仍保留「待人工查核」確認鈕，方便出發前再次核對現場營業公告與即時交通狀況。</div>
+          <div>系統依預算、停留時長與出發時段自動挑出建議站點後，可點擊卡片左下角「待人工查核」記錄出發前已再次核對現場狀態。</div>
         `;
       }
       const closeBtn = document.getElementById("closeDrawer");
@@ -719,9 +701,16 @@
     function evaluateDecisions() {
       let pool = state.stops.filter(stop => {
         const stopCity = stop.city || (stop.area || "").slice(0, 3);
-        const text = `${stop.name} ${stop.category} ${stop.area} ${stop.description || ""}`.toLowerCase();
+        const text = `${stop.name} ${stop.category} ${stop.area} ${stop.description || ""} ${stop.fee_info || ""}`.toLowerCase();
 
         if (state.city !== "ALL" && stopCity !== state.city) return false;
+
+        if (state.budget !== "ALL") {
+          const tier = stop.budget_tier || "unknown";
+          if (state.budget === "free" && tier !== "free") return false;
+          if (state.budget === "under_500" && !["free", "under_500"].includes(tier)) return false;
+          if (state.budget === "over_500" && !["over_500", "under_500", "unknown"].includes(tier)) return false;
+        }
 
         if (state.style !== "ALL") {
           const kws = STYLE_KEYWORDS[state.style] || [];
@@ -732,15 +721,14 @@
         return true;
       });
 
-      // 時段加權排序（傍晚優先排河岸/夜景/市集；上午優先排戶外/古蹟）
       if (state.time === "evening") {
         pool.sort((a, b) => {
-          const score = s => /夜市|碼頭|河|景|廣場|市集|公園/.test(`${s.name}${s.category}${s.description || ""}`) ? 1 : 0;
+          const score = s => /夜市|碼頭|河|景|廣場|市集|公園|晚|夜/.test(`${s.name}${s.category}${s.open_time || ""}${s.description || ""}`) ? 1 : 0;
           return score(b) - score(a);
         });
       } else if (state.time === "morning") {
         pool.sort((a, b) => {
-          const score = s => /公園|步道|古蹟|自然|山|寺|園區/.test(`${s.name}${s.category}${s.description || ""}`) ? 1 : 0;
+          const score = s => /公園|步道|古蹟|自然|山|寺|園區|08:|09:/.test(`${s.name}${s.category}${s.open_time || ""}${s.description || ""}`) ? 1 : 0;
           return score(b) - score(a);
         });
       }
@@ -758,25 +746,25 @@
 
     function renderMain() {
       const { selected, totalMatched } = evaluateDecisions();
-      const cityLabel = state.city === "ALL" ? "全台精選" : state.city;
-      const durMap = { "2h": "快閃 2 小時", "half": "半日輕鬆走", "full": "一日深度遊", "ALL": "不限時長" };
-      const styleMap = { ALL: "綜合探索", culture: "文化古蹟", nature: "自然生態", indoor: "室內藝文", leisure: "休閒遊憩" };
-      const timeMap = { ALL: "隨時出發", morning: "上午出發", afternoon: "午後出發", evening: "傍晚時段" };
+      const budgetMap = { ALL: "不限預算", free: "免費/免門票", under_500: "500元內小資", over_500: "500元以上/深度" };
+      const durMap = { "2h": "快閃2小時", "half": "半日輕鬆走", "full": "一日深度遊", "ALL": "不限站數" };
+      const timeMap = { ALL: "隨時出發", morning: "上午出發", afternoon: "午後悠閒", evening: "傍晚時段" };
+      const cityLabel = state.city === "ALL" ? "全台" : state.city;
 
-      document.getElementById("breadcrumb").textContent = `首頁 › 條件決策引擎 › ${cityLabel}・${durMap[state.duration]}`;
-      document.getElementById("statusLine").textContent = `${state.sourceMode} ｜ 資料庫總計 ${state.stops.length} 筆 ｜ ${state.generatedAt}`;
-      document.getElementById("planTitle").textContent = `${cityLabel}・${styleMap[state.style]}路線建議`;
-      document.getElementById("countBadge").textContent = `符合 ${totalMatched} 筆，精選 ${selected.length} 站`;
-      document.getElementById("planSummary").textContent = `條件組合：【${cityLabel}】＋【${durMap[state.duration]}】＋【${styleMap[state.style]}】＋【${timeMap[state.time]}】。點選「換一批組合」可從符合條件的景點池中輪替新路線。`;
+      document.getElementById("breadcrumb").textContent = `首頁 › ${budgetMap[state.budget]} × ${durMap[state.duration]}`;
+      document.getElementById("statusLine").textContent = `${state.sourceMode} ｜ 資料庫 ${state.stops.length} 筆 ｜ ${state.generatedAt}`;
+      document.getElementById("planTitle").textContent = `${cityLabel}・${budgetMap[state.budget]} × ${durMap[state.duration]}`;
+      document.getElementById("countBadge").textContent = `符合 ${totalMatched} 筆，推薦 ${selected.length} 站`;
+      document.getElementById("planSummary").textContent = `目前決策：預算【${budgetMap[state.budget]}】＋ 時長【${durMap[state.duration]}】＋ 時段【${timeMap[state.time]}】。再次點擊「🎯 幫我決定去哪玩！」會換下一組符合條件的路線。`;
 
       document.getElementById("decisionReason").innerHTML =
         totalMatched > 0
-          ? `<strong>決策說明：</strong>從 ${state.stops.length} 筆 TDX 資料中篩出 <strong>${totalMatched}</strong> 個符合條件的景點，並依「${durMap[state.duration]}」自動收斂為 <strong>${selected.length} 站</strong> 順遊動線。`
-          : `<strong>決策說明：</strong>目前條件交集為 0 筆，建議將「目的地縣市」或「旅遊風格」放寬為不限。`;
+          ? `<strong>決策結果：</strong>符合條件共 <strong>${totalMatched}</strong> 筆，已為你挑出 <strong>${selected.length} 站</strong> 建議去處（${timeMap[state.time]}）。`
+          : `<strong>決策結果：</strong>目前條件交集為 0 筆，建議將「預算區間」或「目的地縣市」改為不限後再按一次「幫我決定去哪玩！」。`;
 
       const grid = document.getElementById("cardsGrid");
       if (selected.length === 0) {
-        grid.innerHTML = `<div class="empty-state">找不到同時符合所有條件的景點，請按上方「重設條件」或調整縣市／風格選項。</div>`;
+        grid.innerHTML = `<div class="empty-state">目前條件下沒有符合的景點，請按「重設條件」或放寬預算／縣市條件。</div>`;
         return;
       }
 
@@ -797,6 +785,8 @@
                 <div class="card-title">${stop.name}</div>
                 <p class="card-desc">${stop.description || "交通部觀光署公開景點資料，建議出發前點擊地圖確認最新營業與交通資訊。"}</p>
                 <div class="card-meta">
+                  <div>時間：${stop.open_time || "依官方公告為準"}</div>
+                  <div>預算／票價：${stop.fee_info || "依現場公告為準"}</div>
                   <div>來源：${stop.source || "TDX 政府開放資料"}</div>
                   <div>查詢：${stop.queried_at || state.generatedAt}</div>
                 </div>
@@ -828,29 +818,32 @@
       renderMain();
     }
 
-    ["citySelect", "durationSelect", "styleSelect", "timeSelect"].forEach(id => {
+    document.getElementById("decideNowBtn").onclick = () => {
+      state.offset += 1;
+      renderMain();
+      document.querySelector(".main-header").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    ["budgetSelect", "durationSelect", "timeSelect", "citySelect", "styleSelect"].forEach(id => {
       document.getElementById(id).addEventListener("change", () => {
-        state.activePresetId = "custom";
-        state.city = document.getElementById("citySelect").value;
+        state.activePresetId = null;
+        state.budget = document.getElementById("budgetSelect").value;
         state.duration = document.getElementById("durationSelect").value;
-        state.style = document.getElementById("styleSelect").value;
         state.time = document.getElementById("timeSelect").value;
+        state.city = document.getElementById("citySelect").value;
+        state.style = document.getElementById("styleSelect").value;
         state.offset = 0;
         renderAll();
       });
     });
 
-    document.getElementById("shuffleBtn").onclick = () => {
-      state.offset += 1;
-      renderMain();
-    };
-
     document.getElementById("clearCondBtn").onclick = () => {
-      state.activePresetId = "custom";
-      state.city = "ALL";
+      state.activePresetId = null;
+      state.budget = "ALL";
       state.duration = "half";
-      state.style = "ALL";
       state.time = "ALL";
+      state.city = "ALL";
+      state.style = "ALL";
       state.searchQuery = "";
       state.offset = 0;
       document.getElementById("searchInput").value = "";
