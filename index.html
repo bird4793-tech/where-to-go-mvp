@@ -169,7 +169,7 @@
       margin: 0 auto;
       padding: 28px 36px 72px;
       display: grid;
-      grid-template-columns: 190px 1fr;
+      grid-template-columns: 210px 1fr;
       gap: 44px;
     }
     @media (max-width: 820px) {
@@ -182,17 +182,18 @@
       margin: 0 0 28px;
     }
     .side-item {
-      padding: 10px 0;
+      padding: 11px 4px;
       border-bottom: 1px solid #f2f2f2;
       font-size: 14px;
       color: var(--muted);
       cursor: pointer;
       display: flex;
       justify-content: space-between;
+      align-items: center;
     }
     .side-item:hover, .side-item.active {
       color: var(--text);
-      font-weight: 600;
+      font-weight: 700;
     }
     .side-note {
       font-size: 12px;
@@ -206,7 +207,7 @@
       align-items: baseline;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 20px;
+      margin-bottom: 8px;
     }
     .list-head h1 {
       margin: 0;
@@ -214,6 +215,11 @@
       font-weight: 700;
     }
     .list-count {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .list-desc {
+      margin: 0 0 20px;
       font-size: 13px;
       color: var(--muted);
     }
@@ -310,7 +316,7 @@
   </header>
 
   <div class="meta-strip">
-    <div id="pathText">首頁 / 全部</div>
+    <div id="pathText">首頁 / 全部推薦路線</div>
     <div id="metaText">載入中...</div>
   </div>
 
@@ -351,7 +357,7 @@
 
   <main class="layout">
     <aside>
-      <ul class="side-list" id="quickList"></ul>
+      <ul class="side-list" id="themeList"></ul>
       <div class="side-note">
         <strong>說明</strong>
         <p>公開景點資料彙整</p>
@@ -362,9 +368,10 @@
 
     <section>
       <div class="list-head">
-        <h1 id="headingTitle">今天去哪裡</h1>
+        <h1 id="headingTitle">全部推薦路線</h1>
         <div class="list-count" id="countText"></div>
       </div>
+      <p class="list-desc" id="descText"></p>
       <div class="grid" id="grid"></div>
     </section>
   </main>
@@ -377,10 +384,37 @@
       "13": "湖泊潭池", "14": "步道登山", "15": "主題樂園", "16": "森林與自然景觀"
     };
 
-    const QUICK = [
-      { id: "q1", label: "0 元免門票", budget: 0, duration: "half", city: "ALL" },
-      { id: "q2", label: "500 元內半日", budget: 500, duration: "half", city: "ALL" },
-      { id: "q3", label: "一日走走（5 站）", budget: "", duration: "full", city: "ALL" }
+    const THEMES = [
+      {
+        id: "all",
+        label: "全部推薦路線",
+        keywords: [],
+        desc: "依上方設定的預算上限、停留時間與縣市條件，從公開景點庫中挑選順遊站點。"
+      },
+      {
+        id: "city-walk",
+        label: "半日慢走與城市探索",
+        keywords: ["園區", "街區", "公園", "廣場", "文創", "散步", "步道", "生態", "農"],
+        desc: "步調輕鬆、交通與動線平緩的散步與園區據點，適合半日至一日隨興走訪。"
+      },
+      {
+        id: "old-street",
+        label: "老街建築與在地小吃",
+        keywords: ["老街", "文化", "古蹟", "歷史", "廟", "寺", "書院", "眷村", "商圈", "市集"],
+        desc: "聚焦歷史街廓、傳統建築與在地聚落，建議預留步行與巷弄探索時間。"
+      },
+      {
+        id: "rainy-indoor",
+        label: "雨天備案・室內藝文",
+        keywords: ["館", "展覽", "藝文", "文創", "中心", "藝術", "美學", "故事", "觀光工廠"],
+        desc: "天候不穩時的室內替代方案，優先挑選具遮蔽空間、展覽與休憩機能的據點。"
+      },
+      {
+        id: "riverside",
+        label: "河岸單車與黃昏散步",
+        keywords: ["河", "碼頭", "海", "湖", "潭", "溪", "瀑布", "濕地", "森林", "風景", "自然", "遊樂區"],
+        desc: "親水河濱、湖畔與開闊自然景觀路線，適合午後至傍晚時段停留。"
+      }
     ];
 
     const LIMIT = { "2h": 2, "half": 3, "full": 5, "ALL": 30 };
@@ -404,7 +438,7 @@
       stops: [],
       sourceMode: "",
       generatedAt: "",
-      activeQuick: null,
+      activeTheme: "all",
       budget: "",
       duration: "half",
       city: "ALL",
@@ -440,24 +474,18 @@
       sel.innerHTML = `<option value="ALL">全部縣市</option>` + cities.map(c => `<option value="${c}">${c}</option>`).join("");
     }
 
-    function renderQuick() {
-      const ul = document.getElementById("quickList");
-      ul.innerHTML = QUICK.map(item => `
-        <li class="side-item ${item.id === state.activeQuick ? "active" : ""}" data-id="${item.id}">
+    function renderThemes() {
+      const ul = document.getElementById("themeList");
+      ul.innerHTML = THEMES.map(item => `
+        <li class="side-item ${item.id === state.activeTheme ? "active" : ""}" data-id="${item.id}">
           <span>${item.label}</span>
           <span>›</span>
         </li>
       `).join("");
       ul.querySelectorAll(".side-item").forEach(li => {
         li.onclick = () => {
-          const item = QUICK.find(x => x.id === li.dataset.id);
-          if (!item) return;
-          state.activeQuick = item.id;
-          state.budget = item.budget;
-          state.duration = item.duration;
-          state.city = item.city;
+          state.activeTheme = li.dataset.id;
           state.offset = 0;
-          syncForm();
           render();
         };
       });
@@ -481,10 +509,16 @@
     }
 
     function pickStops() {
+      const theme = THEMES.find(t => t.id === state.activeTheme) || THEMES[0];
       const maxB = state.budget === "" || Number.isNaN(Number(state.budget)) ? null : Number(state.budget);
+
       let list = state.stops.filter(s => {
         const c = s.city || (s.area || "").slice(0, 3);
         const hay = `${s.name} ${catName(s.category)} ${s.area} ${s.description || ""}`.toLowerCase();
+
+        if (theme.keywords.length > 0) {
+          if (!theme.keywords.some(k => hay.includes(k.toLowerCase()))) return false;
+        }
         if (state.city !== "ALL" && c !== state.city) return false;
         if (maxB !== null) {
           const cost = estCost(s);
@@ -494,30 +528,32 @@
         if (state.q && !hay.includes(state.q.toLowerCase())) return false;
         return true;
       });
+
       const total = list.length;
       const cap = LIMIT[state.duration] || 30;
       if (total > cap && state.duration !== "ALL") {
         const start = (state.offset * cap) % total;
         list = list.slice(start).concat(list.slice(0, start)).slice(0, cap);
       }
-      return { list, total };
+      return { list, total, theme };
     }
 
     function render() {
-      renderQuick();
+      renderThemes();
       renderDrawer();
-      const { list, total } = pickStops();
+      const { list, total, theme } = pickStops();
       const cityLabel = state.city === "ALL" ? "全台" : state.city;
       const budgetLabel = state.budget === "" ? "不限預算" : `${state.budget} 元內`;
 
-      document.getElementById("pathText").textContent = `首頁 / ${cityLabel} / ${budgetLabel}`;
+      document.getElementById("pathText").textContent = `首頁 / ${theme.label} / ${cityLabel}`;
       document.getElementById("metaText").textContent = `${state.stops.length} 筆資料 · ${state.generatedAt}`;
-      document.getElementById("headingTitle").textContent = `${cityLabel}・${budgetLabel}`;
+      document.getElementById("headingTitle").textContent = `${theme.label}（${cityLabel}・${budgetLabel}）`;
       document.getElementById("countText").textContent = `符合 ${total} 筆，顯示 ${list.length} 站`;
+      document.getElementById("descText").textContent = theme.desc;
 
       const grid = document.getElementById("grid");
       if (!list.length) {
-        grid.innerHTML = `<div class="empty">找不到符合的景點，試試放寬預算或按「重設」。</div>`;
+        grid.innerHTML = `<div class="empty">此分類與預算條件下暫無符合景點，可切換左側分類、調高預算或按「重設」。</div>`;
         return;
       }
 
@@ -557,14 +593,12 @@
     }
 
     document.getElementById("budgetInput").addEventListener("input", e => {
-      state.activeQuick = null;
       state.budget = e.target.value.trim();
       state.offset = 0;
       render();
     });
     ["durationSelect", "citySelect"].forEach(id => {
       document.getElementById(id).addEventListener("change", () => {
-        state.activeQuick = null;
         state.duration = document.getElementById("durationSelect").value;
         state.city = document.getElementById("citySelect").value;
         state.offset = 0;
@@ -573,7 +607,7 @@
     });
     document.getElementById("nextBtn").onclick = () => { state.offset += 1; render(); };
     document.getElementById("resetBtn").onclick = () => {
-      state.activeQuick = null; state.budget = ""; state.duration = "half"; state.city = "ALL"; state.q = ""; state.offset = 0;
+      state.activeTheme = "all"; state.budget = ""; state.duration = "half"; state.city = "ALL"; state.q = ""; state.offset = 0;
       document.getElementById("searchBox").value = "";
       syncForm(); render();
     };
