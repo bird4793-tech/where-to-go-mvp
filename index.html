@@ -261,6 +261,10 @@
       font-size: 13px;
       color: #444;
       margin: 0 0 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .spot-sub {
       font-size: 12px;
@@ -273,6 +277,11 @@
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
+    }
+    .foot-links {
+      display: flex;
+      gap: 12px;
+      align-items: center;
     }
     .check-btn {
       background: none;
@@ -287,6 +296,17 @@
       color: #1e6b34;
       font-weight: 600;
     }
+    .detail-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
     .map-btn {
       color: var(--text);
       text-decoration: none;
@@ -300,6 +320,112 @@
       color: var(--muted);
       border: 1px solid var(--border);
       font-size: 14px;
+    }
+
+    /* 詳情彈窗 (Modal) 樣式 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      max-width: 560px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 28px 32px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .modal-kicker {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .modal-title {
+      margin: 4px 0 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .modal-close {
+      background: none;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .modal-section {
+      margin-bottom: 18px;
+    }
+    .modal-section h4 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .modal-section p {
+      margin: 0;
+      font-size: 14px;
+      color: #222;
+      line-height: 1.7;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      background: var(--surface);
+      padding: 14px 16px;
+      border: 1px solid #efefef;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 520px) {
+      .info-grid { grid-template-columns: 1fr; }
+    }
+    .info-cell span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .info-cell strong {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .disclosure-box {
+      border-left: 2px solid var(--text);
+      padding: 10px 14px;
+      background: #fafafa;
+      font-size: 12px;
+      color: #444;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
     }
   </style>
 </head>
@@ -359,10 +485,10 @@
     <aside>
       <ul class="side-list" id="themeList"></ul>
       <div class="side-note">
-        <strong>說明</strong>
-        <p>公開景點資料彙整</p>
-        <p>附地圖與來源紀錄</p>
-        <p>不代訂、不收費</p>
+        <strong>資料揭露與服務邊界</strong>
+        <p>整合 TDX 公開景點與收費資料</p>
+        <p>費用標示皆為預估或參考值</p>
+        <p>不代訂、不收費、無低價保證</p>
       </div>
     </aside>
 
@@ -375,6 +501,53 @@
       <div class="grid" id="grid"></div>
     </section>
   </main>
+
+  <!-- 詳情與資料揭露彈窗 -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <div class="modal-kicker" id="mKicker"></div>
+          <h2 class="modal-title" id="mTitle"></h2>
+        </div>
+        <button class="modal-close" id="mClose">關閉 ✕</button>
+      </div>
+
+      <div class="modal-section">
+        <h4>景點簡介</h4>
+        <p id="mDesc"></p>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-cell">
+          <span>所在地區</span>
+          <strong id="mArea"></strong>
+        </div>
+        <div class="info-cell">
+          <span>開放時間參考</span>
+          <strong id="mTime"></strong>
+        </div>
+        <div class="info-cell">
+          <span>費用與預算參考（TWD）</span>
+          <strong id="mFee"></strong>
+        </div>
+        <div class="info-cell">
+          <span>資料來源與查詢時間</span>
+          <strong id="mSource"></strong>
+        </div>
+      </div>
+
+      <div class="disclosure-box">
+        <strong>資料揭露與限制說明：</strong><br />
+        本筆資料取自交通部觀光署 TDX 開放資料，費用與開放時段僅供行程初步參考（標示「免門票」或「預估」者為依景點屬性與公開票價推估，非即時報價）。實際營業時間、交通班次與門票收費請以各景點官方網站或現場公告為準。
+      </div>
+
+      <div class="modal-actions">
+        <button class="check-btn" id="mCheckBtn"></button>
+        <a class="btn-dark" id="mMapBtn" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none; display:inline-flex; align-items:center;">前往 Google 地圖確認 ↗</a>
+      </div>
+    </div>
+  </div>
 
   <script>
     const CLASS_MAP = {
@@ -445,6 +618,7 @@
       q: "",
       offset: 0,
       tab: null,
+      activeModalStop: null,
       checked: JSON.parse(localStorage.getItem("wtg_checked") || "{}")
     };
 
@@ -504,8 +678,35 @@
       if (!state.tab) { el.classList.remove("open"); return; }
       el.classList.add("open");
       txt.textContent = state.tab === "source"
-        ? `資料來源：${state.sourceMode || "TDX 政府開放資料"}，更新時間：${state.generatedAt || "—"}。實際票價與開放時段以官方公告為準。`
-        : "出門前可點「開啟地圖」確認最新路況與營業時間，點「尚未查核」可自行切換成已確認。";
+        ? `資料來源：${state.sourceMode || "TDX 政府開放資料"}，查詢時間：${state.generatedAt || "—"}。價格與營業時間為公開資料整理與預估，實際以官方公告為準。`
+        : "點擊卡片「查看詳情」可檢視完整資料來源與費用限制說明；點「尚未查核」可自行切換人工確認狀態。";
+    }
+
+    function openDetailModal(stop, key) {
+      state.activeModalStop = { stop, key };
+      const done = !!state.checked[key];
+      const mapUrl = stop.google_maps_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.name + " " + (stop.area || ""))}`;
+
+      document.getElementById("mKicker").textContent = `${catName(stop.category)} · ${stop.city || ""}`;
+      document.getElementById("mTitle").textContent = stop.name;
+      document.getElementById("mDesc").textContent = stop.description || "交通部觀光署公開景點資料，建議出發前透過官方管道確認最新開放狀態。";
+      document.getElementById("mArea").textContent = stop.area || stop.city || "尚未取得";
+      document.getElementById("mTime").textContent = stop.open_time || "尚未取得／請至官方來源確認";
+      document.getElementById("mFee").textContent = stop.fee_info || "尚未取得／依現場公告為準";
+      document.getElementById("mSource").textContent = `${stop.source || "TDX 開放資料"}（${stop.queried_at || state.generatedAt || "—"}）`;
+      document.getElementById("mMapBtn").href = mapUrl;
+
+      const mCheckBtn = document.getElementById("mCheckBtn");
+      mCheckBtn.textContent = done ? "✓ 已人工查核" : "標記為已查核";
+      mCheckBtn.className = `check-btn ${done ? "done" : ""}`;
+      mCheckBtn.onclick = () => {
+        state.checked[key] = !state.checked[key];
+        localStorage.setItem("wtg_checked", JSON.stringify(state.checked));
+        openDetailModal(stop, key);
+        render();
+      };
+
+      document.getElementById("detailModal").classList.add("open");
     }
 
     function pickStops() {
@@ -576,7 +777,10 @@
             </div>
             <div class="spot-foot">
               <button class="check-btn ${done ? "done" : ""}" data-k="${key}">${done ? "已查核" : "尚未查核"}</button>
-              <a class="map-btn" href="${mapUrl}" target="_blank" rel="noopener noreferrer">開啟地圖</a>
+              <div class="foot-links">
+                <button class="detail-btn" data-detail="${idx}">查看詳情</button>
+                <a class="map-btn" href="${mapUrl}" target="_blank" rel="noopener noreferrer">開啟地圖</a>
+              </div>
             </div>
           </article>
         `;
@@ -590,7 +794,21 @@
           render();
         };
       });
+
+      grid.querySelectorAll("[data-detail]").forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.detail);
+          const s = list[idx];
+          const key = `${s.name}_${s.order || idx}`;
+          openDetailModal(s, key);
+        };
+      });
     }
+
+    document.getElementById("mClose").onclick = () => document.getElementById("detailModal").classList.remove("open");
+    document.getElementById("detailModal").onclick = e => {
+      if (e.target.id === "detailModal") document.getElementById("detailModal").classList.remove("open");
+    };
 
     document.getElementById("budgetInput").addEventListener("input", e => {
       state.budget = e.target.value.trim();
@@ -622,3 +840,4 @@
   </script>
 </body>
 </html>
+
