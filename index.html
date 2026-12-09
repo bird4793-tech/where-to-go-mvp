@@ -57,7 +57,7 @@
       cursor: pointer;
       font-family: inherit;
     }
-    .nav-btn:hover, .nav-btn.active {
+    .nav-btn.active {
       color: var(--text);
       text-decoration: underline;
       text-underline-offset: 4px;
@@ -84,6 +84,7 @@
       border-bottom: 1px solid #f2f2f2;
       gap: 12px;
       flex-wrap: wrap;
+      background: var(--bg);
     }
     .drawer {
       max-width: 1180px;
@@ -148,7 +149,7 @@
       height: 36px;
       padding: 0 16px;
       background: var(--text);
-      color: #fff;
+      color: #ffffff;
       border: 1px solid var(--text);
       font-size: 13px;
       cursor: pointer;
@@ -157,7 +158,7 @@
     .btn-light {
       height: 36px;
       padding: 0 14px;
-      background: var(--bg);
+      background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       font-size: 13px;
@@ -190,8 +191,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      background: var(--bg);
     }
-    .side-item:hover, .side-item.active {
+    .side-item.active {
       color: var(--text);
       font-weight: 700;
     }
@@ -277,6 +279,7 @@
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
+      background: var(--bg);
     }
     .foot-links {
       display: flex;
@@ -293,8 +296,8 @@
       font-family: inherit;
     }
     .check-btn.done {
-      color: #1e6b34;
-      font-weight: 600;
+      color: var(--text);
+      font-weight: 700;
     }
     .detail-btn {
       background: none;
@@ -320,13 +323,14 @@
       color: var(--muted);
       border: 1px solid var(--border);
       font-size: 14px;
+      background: var(--surface);
     }
 
-    /* 詳情彈窗 (Modal) 樣式 */
+    /* 詳情彈窗：不變色，固定淺灰與純白 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(247, 247, 247, 0.88);
       display: none;
       align-items: center;
       justify-content: center;
@@ -338,13 +342,12 @@
     }
     .modal-box {
       background: var(--bg);
-      border: 1px solid var(--border);
-      max-width: 560px;
+      border: 1px solid #d4d4d4;
+      max-width: 580px;
       width: 100%;
       max-height: 88vh;
       overflow-y: auto;
       padding: 24px 26px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
     }
     .modal-head {
       display: flex;
@@ -370,7 +373,7 @@
       word-break: break-word;
     }
     .modal-close {
-      background: var(--bg);
+      background: var(--surface);
       border: 1px solid var(--border);
       padding: 5px 10px;
       font-size: 12px;
@@ -379,9 +382,6 @@
       font-family: inherit;
       flex-shrink: 0;
       white-space: nowrap;
-    }
-    .modal-close:hover {
-      background: var(--surface);
     }
     .modal-section {
       margin-bottom: 16px;
@@ -396,7 +396,8 @@
       margin: 0;
       font-size: 14px;
       color: #222;
-      line-height: 1.7;
+      line-height: 1.75;
+      white-space: pre-line;
     }
     .info-grid {
       display: grid;
@@ -423,9 +424,9 @@
       word-break: break-word;
     }
     .disclosure-box {
-      border-left: 2px solid var(--text);
+      border-left: 2px solid #999999;
       padding: 10px 14px;
-      background: #fafafa;
+      background: var(--surface);
       font-size: 12px;
       color: #444;
       margin-bottom: 20px;
@@ -515,7 +516,6 @@
     </section>
   </main>
 
-  <!-- 詳情與資料揭露彈窗 -->
   <div class="modal-backdrop" id="detailModal">
     <div class="modal-box" role="dialog" aria-modal="true">
       <div class="modal-head">
@@ -557,7 +557,7 @@
 
       <div class="disclosure-box">
         <strong>資料來源與限制（<span id="mSource"></span>）：</strong><br />
-        本筆資料取自交通部觀光署 TDX 開放資料，建議停留時間、交通動線與費用僅供行程初步參考（非即時報價或保證班次）。實際營業時間、交通班次與門票收費請以官方公告或現場為準。
+        本筆資料取自交通部觀光署 TDX 開放資料，建議停留時間、交通動線與費用僅供行程初步參考（非即時報價或保證班次）。實際營業時間、交通路線與門票收費請以官方公告或現場為準。
       </div>
 
       <div class="modal-actions">
@@ -619,7 +619,7 @@
     }
 
     function buildDetailGuide(stop, categoryLabel) {
-      const probe = `${stop.name} ${categoryLabel} ${stop.description || ""}`;
+      const probe = `${stop.name} ${categoryLabel} ${stop.full_description || stop.description || ""}`;
       const region = stop.area || stop.city || "該地區";
       if (/森林|遊樂區|步道|山|瀑布|溪|湖|海|濕地|自然/.test(probe)) {
         return {
@@ -727,7 +727,7 @@
       el.classList.add("open");
       txt.textContent = state.tab === "source"
         ? `資料來源：${state.sourceMode || "TDX 政府開放資料"}，查詢時間：${state.generatedAt || "—"}。價格與營業時間為公開資料整理與預估，實際以官方公告為準。`
-        : "點擊卡片「查看詳情」可看建議停留時間、交通與動線參考及出發前提醒；點「尚未查核」可自行切換人工確認狀態。";
+        : "點擊卡片「查看詳情」可看完整簡介、建議停留時間、交通與動線參考及出發前提醒；點「尚未查核」可自行切換人工確認狀態。";
     }
 
     function openDetailModal(stop, key) {
@@ -735,10 +735,11 @@
       const categoryLabel = catName(stop.category);
       const guide = buildDetailGuide(stop, categoryLabel);
       const mapUrl = stop.google_maps_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.name + " " + (stop.area || ""))}`;
+      const fullIntro = stop.full_description || stop.description || "交通部觀光署公開景點資料，建議出發前透過官方管道確認最新開放狀態。";
 
       document.getElementById("mKicker").textContent = `${categoryLabel} · ${stop.city || ""}`;
       document.getElementById("mTitle").textContent = stop.name;
-      document.getElementById("mDesc").textContent = stop.description || "交通部觀光署公開景點資料，建議出發前透過官方管道確認最新開放狀態。";
+      document.getElementById("mDesc").textContent = fullIntro;
       document.getElementById("mStay").textContent = guide.stay;
       document.getElementById("mArea").textContent = stop.area || stop.city || "依官方公告";
       document.getElementById("mTransport").textContent = guide.transport;
@@ -766,7 +767,7 @@
 
       let list = state.stops.filter(s => {
         const c = s.city || (s.area || "").slice(0, 3);
-        const hay = `${s.name} ${catName(s.category)} ${s.area} ${s.description || ""}`.toLowerCase();
+        const hay = `${s.name} ${catName(s.category)} ${s.area} ${s.full_description || s.description || ""}`.toLowerCase();
 
         if (theme.keywords.length > 0) {
           if (!theme.keywords.some(k => hay.includes(k.toLowerCase()))) return false;
