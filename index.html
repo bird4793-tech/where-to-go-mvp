@@ -3,430 +3,889 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>去哪玩 WHERE TO GO｜AI 智慧旅遊規劃與旅行社賦能引擎</title>
+  <title>WHERE TO GO 去哪玩</title>
   <style>
     :root {
-      --bg: #f6f8fb;
-      --card: #ffffff;
-      --primary: #0f766e;
-      --primary-light: #ccfbf1;
-      --accent: #d97706;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --clean-bg: #dcfce7;
-      --clean-fg: #166534;
-      --fix-bg: #dbeafe;
-      --fix-fg: #1e40af;
-      --warn-bg: #fef3c7;
-      --warn-fg: #92400e;
+      --bg: #ffffff;
+      --surface: #f7f7f7;
+      --border: #e6e6e6;
+      --text: #141414;
+      --muted: #6e6e6e;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       color: var(--text);
-      line-height: 1.6;
+      background: var(--bg);
+      line-height: 1.65;
     }
     header {
-      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
-      color: #fff;
-      padding: 28px 20px;
-      text-align: center;
+      border-bottom: 1px solid var(--border);
+      padding: 18px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      background: var(--bg);
     }
-    header h1 { margin: 0 0 8px; font-size: 1.85rem; letter-spacing: 1px; }
-    header p { margin: 0 auto; max-width: 680px; opacity: 0.92; font-size: 0.98rem; }
-    .meta-bar {
-      display: inline-flex; flex-wrap: wrap; gap: 10px; justify-content: center;
-      margin-top: 14px; font-size: 0.82rem;
+    .brand-group {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+      flex-wrap: wrap;
     }
-    .meta-pill {
-      background: rgba(255,255,255,0.16);
-      padding: 4px 12px; border-radius: 999px;
+    .brand {
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: 0.4px;
+      cursor: pointer;
     }
-    main { max-width: 980px; margin: 24px auto 60px; padding: 0 16px; }
-
-    /* Step 1 Filter Card */
-    .panel {
-      background: var(--card);
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 4px 0;
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .nav-btn.active {
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .search-input {
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
-      margin-bottom: 22px;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 13px;
+      width: 220px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--bg);
     }
-    .panel-title {
-      display: flex; align-items: center; justify-content: space-between;
-      margin: 0 0 16px; font-size: 1.15rem; font-weight: 700;
+    .meta-strip {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      border-bottom: 1px solid #f2f2f2;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--bg);
     }
-    .step-badge {
-      background: var(--primary-light); color: var(--primary);
-      font-size: 0.8rem; padding: 3px 10px; border-radius: 999px; font-weight: 700;
+    .drawer {
+      max-width: 1180px;
+      margin: 12px auto 0;
+      padding: 0 36px;
+      display: none;
     }
-    .grid-3 {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
+    .drawer.open { display: block; }
+    .drawer-box {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 14px 18px;
+      font-size: 13px;
+      color: #333;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
-    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; color: #334155; }
-    select, button {
-      width: 100%; padding: 11px 14px; border-radius: 10px; font-size: 0.95rem;
-      border: 1px solid var(--border); background: #fff; color: var(--text);
+    .controls-wrap {
+      max-width: 1180px;
+      margin: 24px auto 0;
+      padding: 0 36px;
     }
-    .btn-primary {
-      background: var(--primary); color: #fff; border: none; font-weight: 700;
-      cursor: pointer; margin-top: 16px; transition: opacity 0.2s;
+    .controls-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
     }
-    .btn-primary:hover { opacity: 0.92; }
-    .btn-outline {
-      background: #fff; color: var(--primary); border: 1.5px solid var(--primary);
-      font-weight: 700; cursor: pointer; width: auto; padding: 8px 16px;
+    .ctrl-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
     }
-    .btn-accent {
-      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
-      color: #fff; border: none; font-weight: 700; cursor: pointer;
+    .ctrl-item label {
+      font-size: 12px;
+      color: var(--muted);
     }
-
-    /* Spot Cards */
-    .cards-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px;
+    .ctrl-item input,
+    .ctrl-item select {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      min-width: 145px;
+    }
+    .ctrl-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+    }
+    @media (max-width: 760px) {
+      .ctrl-actions { margin-left: 0; width: 100%; }
+    }
+    .btn-dark {
+      height: 36px;
+      padding: 0 16px;
+      background: var(--text);
+      color: #ffffff;
+      border: 1px solid var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-light {
+      height: 36px;
+      padding: 0 14px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 36px 72px;
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      gap: 44px;
+    }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; padding: 20px; gap: 28px; }
+      header, .meta-strip, .drawer, .controls-wrap { padding-left: 20px; padding-right: 20px; }
+    }
+    .side-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 28px;
+    }
+    .side-item {
+      padding: 11px 4px;
+      border-bottom: 1px solid #f2f2f2;
+      font-size: 14px;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+    }
+    .side-item.active {
+      color: var(--text);
+      font-weight: 700;
+    }
+    .side-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .side-note p { margin: 0 0 6px; }
+    .side-note strong { color: var(--text); font-weight: 600; display: block; margin-bottom: 6px; }
+    .list-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .list-head h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .list-count {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .list-desc {
+      margin: 0 0 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 24px;
     }
     .spot-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
-      box-shadow: 0 3px 14px rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .spot-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .area-tag {
-      background: #f1f5f9; color: #334155; font-size: 0.8rem; font-weight: 700;
-      padding: 3px 10px; border-radius: 8px;
+    .spot-top {
+      background: var(--surface);
+      padding: 22px 18px;
+      border-bottom: 1px solid #efefef;
     }
-    .verify-badge {
-      font-size: 0.76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    .spot-kicker {
+      font-size: 12px;
+      color: var(--muted);
     }
-    .v-clean { background: var(--clean-bg); color: var(--clean-fg); }
-    .v-fix { background: var(--fix-bg); color: var(--fix-fg); }
-    .v-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .spot-place {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .spot-main {
+      padding: 18px;
+    }
+    .spot-name {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+    .spot-desc {
+      font-size: 13px;
+      color: #444;
+      margin: 0 0 12px;
+overflow: hidden;
+    }
+    .spot-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .spot-foot {
+      padding: 12px 18px;
+      border-top: 1px solid #f2f2f2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      background: var(--bg);
+    }
+    .foot-links {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .check-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .check-btn.done {
+      color: var(--text);
+      font-weight: 700;
+    }
+    .detail-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .map-btn {
+      color: var(--text);
+      text-decoration: none;
+      border-bottom: 1px solid var(--text);
+      padding-bottom: 1px;
+    }
+    .empty {
+      grid-column: 1 / -1;
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      background: var(--surface);
+    }
 
-    .spot-card h3 { margin: 4px 0 8px; font-size: 1.12rem; color: #0f172a; }
-    .spot-summary { font-size: 0.92rem; color: #475569; margin: 0 0 12px; }
-    .spot-meta { font-size: 0.83rem; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 10px; }
-    .spot-actions { display: flex; gap: 8px; margin-top: 14px; }
-    .spot-actions button, .spot-actions a {
-      flex: 1; text-align: center; text-decoration: none; font-size: 0.86rem;
-      padding: 8px 10px; border-radius: 8px; font-weight: 600; cursor: pointer;
-    }
-    .btn-detail { background: #f8fafc; border: 1px solid var(--border); color: var(--text); }
-    .btn-map { background: var(--primary-light); color: var(--primary); }
-
-    /* Progressive Disclosure & B2B Add-on */
-    .stage2-box {
-      display: none; margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--border);
-    }
-    .stage2-box.open { display: block; }
-    .addon-banner {
-      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-      border: 1px solid #fcd34d;
-    }
-    .video-preview {
-      display: none; margin-top: 16px; background: #0f172a; color: #f8fafc;
-      border-radius: 14px; padding: 18px;
-    }
-    .video-preview.open { display: block; }
-    .storyboard {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px;
-    }
-    .frame-card {
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 10px; padding: 12px; font-size: 0.86rem;
-    }
-
-    /* Modal */
+    /* 詳情彈窗：不變色，固定淺灰與純白 */
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+      position: fixed;
+      inset: 0;
+      background: rgba(247, 247, 247, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff; max-width: 580px; width: 100%; border-radius: 16px;
-      padding: 24px; max-height: 85vh; overflow-y: auto;
+    .modal-backdrop.open {
+      display: flex;
     }
-    .audit-box {
-      background: #f8fafc; border-left: 4px solid var(--primary);
-      padding: 10px 14px; border-radius: 8px; margin-top: 12px; font-size: 0.86rem;
+    .modal-box {
+      background: var(--bg);
+      border: 1px solid #d4d4d4;
+      max-width: 580px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px 26px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .modal-head > div {
+      min-width: 0;
+      flex: 1;
+    }
+    .modal-kicker {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .modal-title {
+      margin: 4px 0 0;
+      font-size: 20px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+    .modal-close {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .modal-section {
+      margin-bottom: 16px;
+    }
+    .modal-section h4 {
+      margin: 0 0 5px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .modal-section p {
+      margin: 0;
+      font-size: 14px;
+      color: #222;
+      line-height: 1.75;
+      white-space: pre-line;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      background: var(--surface);
+      padding: 14px 16px;
+      border: 1px solid #efefef;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 520px) {
+      .info-grid { grid-template-columns: 1fr; }
+    }
+    .info-cell span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .info-cell strong {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .disclosure-box {
+      border-left: 2px solid #999999;
+      padding: 10px 14px;
+      background: var(--surface);
+      font-size: 12px;
+      color: #444;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>去哪玩 WHERE TO GO</h1>
-    <p>3 步驟零門檻產出真實景點路線 × 三道 AI 事實查核管線 × 中小型旅行社加值引擎</p>
-    <div class="meta-bar" id="pipelineMeta">
-      <span class="meta-pill">資料管線載入中...</span>
+    <div class="brand-group">
+      <div class="brand" id="homeBtn">WHERE TO GO 去哪玩</div>
+      <div class="nav-links">
+        <button class="nav-btn" data-tab="source">資料來源</button>
+        <button class="nav-btn" data-tab="note">查核說明</button>
+      </div>
     </div>
+    <input type="text" class="search-input" id="searchBox" placeholder="搜尋地名或景點..." />
   </header>
 
-  <main>
-    <!-- 第一階段：3 步驟精簡決策 -->
-    <section class="panel">
-      <div class="panel-title">
-        <span>第一步：3 個條件快速決定今天去哪玩</span>
-        <span class="step-badge">漸進式揭露｜第 1 層</span>
-      </div>
-      <div class="grid-3">
-        <div>
-          <label for="regionSelect">1. 想去哪個區域？</label>
-          <select id="regionSelect">
-            <option value="ALL">全台精選隨機推薦</option>
-            <option value="NORTH">北部（北北基桃竹宜）</option>
-            <option value="CENTRAL">中部（苗中彰投雲）</option>
-            <option value="SOUTH">南部（嘉南高屏）</option>
-            <option value="EAST">東部與離島（花東澎金馬）</option>
-          </select>
-        </div>
-        <div>
-          <label for="budgetSelect">2. 單站門票預算？</label>
-          <select id="budgetSelect">
-            <option value="ALL">不限預算</option>
-            <option value="free">免門票／戶外公共空間</option>
-            <option value="under_500">500 元以內</option>
-          </select>
-        </div>
-        <div>
-          <label for="themeSelect">3. 偏好旅遊氛圍？</label>
-          <select id="themeSelect">
-            <option value="ALL">自然與人文均衡搭配</option>
-            <option value="NATURE">森林步道與自然景觀</option>
-            <option value="CULTURE">歷史古蹟與文化園區</option>
-          </select>
-        </div>
-      </div>
-      <button class="btn-primary" id="generateBtn">立即生成 3 站精選路線</button>
-    </section>
+  <div class="meta-strip">
+    <div id="pathText">首頁 / 全部推薦路線</div>
+    <div id="metaText">載入中...</div>
+  </div>
 
-    <!-- 推薦結果卡片區 -->
-    <section class="cards-grid" id="cardsContainer"></section>
+  <div class="drawer" id="drawer">
+    <div class="drawer-box">
+      <span id="drawerText"></span>
+      <button class="btn-light" id="closeDrawer">收合</button>
+    </div>
+  </div>
 
-    <!-- 第二階段：漸進式深度微調 -->
-    <section class="panel" style="margin-top: 22px;">
-      <div class="panel-title">
-        <span>需要更細緻的安排嗎？（交通接駁／同行對象微調）</span>
-        <button class="btn-outline" id="toggleStage2Btn">展開第 2 層進階問題 ▾</button>
+  <section class="controls-wrap">
+    <div class="controls-row">
+      <div class="ctrl-item">
+        <label for="budgetInput">預算上限（元）</label>
+        <input type="number" id="budgetInput" min="0" step="50" placeholder="不限（可填 0、300）" />
       </div>
-      <p style="margin:0; font-size:0.9rem; color:var(--muted);">
-        先給你看精華草案不嚇跑使用者；若想深入客製化，再回答以下 3 題即時調整節奏與動線。
-      </p>
-      <div class="stage2-box" id="stage2Box">
-        <div class="grid-3">
-          <div>
-            <label for="transportSelect">4. 主要交通方式？</label>
-            <select id="transportSelect">
-              <option value="自駕／包車（彈性串聯山海線）">自駕／包車（彈性串聯）</option>
-              <option value="大眾運輸／台灣好行（站點優先）">大眾運輸／台灣好行</option>
-            </select>
-          </div>
-          <div>
-            <label for="companionSelect">5. 同行成員組成？</label>
-            <select id="companionSelect">
-              <option value="長輩／親子同遊（步調放慢、重休息區）">長輩／親子同遊（步調放慢）</option>
-              <option value="上班族朋友／情侶（打卡與特色體驗）">上班族朋友／情侶</option>
-            </select>
-          </div>
-          <div>
-            <label for="mealSelect">6. 餐飲與停留節奏？</label>
-            <select id="mealSelect">
-              <option value="順路安排在地老店午餐＋下午茶">順路安排在地午餐＋下午茶</option>
-              <option value="輕食野餐為主，多留時間看風景">輕食為主，多留時間看風景</option>
-            </select>
-          </div>
-        </div>
-        <button class="btn-primary" id="applyStage2Btn">套用第 2 層客製化動線建議</button>
-        <div id="stage2Advice" style="margin-top:12px; font-size:0.92rem; color:#0f766e; font-weight:600;"></div>
+      <div class="ctrl-item">
+        <label for="durationSelect">停留時間</label>
+        <select id="durationSelect">
+          <option value="2h">2 小時（2 站）</option>
+          <option value="half" selected>半日走走（3 站）</option>
+          <option value="full">一日行程（5 站）</option>
+          <option value="ALL">全部列出</option>
+        </select>
       </div>
-    </section>
+      <div class="ctrl-item">
+        <label for="citySelect">縣市</label>
+        <select id="citySelect">
+          <option value="ALL">全部縣市</option>
+        </select>
+      </div>
+      <div class="ctrl-actions">
+        <button class="btn-dark" id="nextBtn">換一組去處</button>
+        <button class="btn-light" id="resetBtn">重設</button>
+      </div>
+    </div>
+  </section>
 
-    <!-- To B 旅行社加值武器：一鍵旅遊短影音生成器 -->
-    <section class="panel addon-banner">
-      <div class="panel-title">
-        <span>🎬 旅行社專屬加值服務：一鍵生成今日旅遊回憶短影音</span>
-        <span class="step-badge" style="background:#fde68a; color:#92400e;">To B 商業賦能亮點</span>
+  <main class="layout">
+    <aside>
+      <ul class="side-list" id="themeList"></ul>
+      <div class="side-note">
+        <strong>資料揭露與服務邊界</strong>
+        <p>整合 TDX 公開景點與收費資料</p>
+        <p>費用標示皆為預估或參考值</p>
+        <p>不代訂、不收費、無低價保證</p>
       </div>
-      <p style="margin:0 0 14px; font-size:0.92rem; color:#78350f;">
-        專為中小型旅行社與領隊設計：旅客晚上用餐時，系統自動將今日走訪的 3 站景點與照片配上溫暖配樂與大字字幕，一鍵傳進 LINE 群組，讓長輩與親友團超有面子、大幅提升回購率。
-      </p>
-      <button class="btn-accent" id="genVideoBtn">✨ 一鍵預覽今日 3 站旅遊短影音分鏡</button>
-      <div class="video-preview" id="videoPreviewBox">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <strong>🎵 音樂已自動配對：《台灣山海慢旅・溫暖鋼琴版》｜直式 9:16（LINE 群組最佳比例）</strong>
-          <span style="font-size:0.8rem; background:#0f766e; padding:3px 10px; border-radius:999px;">預計渲染時間：12 秒</span>
-        </div>
-        <div class="storyboard" id="storyboardGrid"></div>
+    </aside>
+
+    <section>
+      <div class="list-head">
+        <h1 id="headingTitle">全部推薦路線</h1>
+        <div class="list-count" id="countText"></div>
       </div>
+      <p class="list-desc" id="descText"></p>
+      <div class="grid" id="grid"></div>
     </section>
   </main>
 
-  <!-- 詳情彈窗 -->
   <div class="modal-backdrop" id="detailModal">
-    <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 id="modalTitle" style="margin:0;"></h3>
-        <button id="closeModalBtn" style="width:auto; padding:6px 12px; cursor:pointer;">✕</button>
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <div class="modal-kicker" id="mKicker"></div>
+          <h2 class="modal-title" id="mTitle"></h2>
+        </div>
+        <button class="modal-close" id="mClose">關閉 ✕</button>
       </div>
-      <p id="modalMeta" style="font-size:0.86rem; color:var(--muted); margin:8px 0 12px;"></p>
-      <p id="modalFullDesc" style="font-size:0.95rem; white-space:pre-line;"></p>
-      <div class="audit-box" id="modalAuditBox"></div>
+
+      <div class="modal-section">
+        <h4>景點簡介</h4>
+        <p id="mDesc"></p>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-cell">
+          <span>建議停留時間</span>
+          <strong id="mStay"></strong>
+        </div>
+        <div class="info-cell">
+          <span>所在地區</span>
+          <strong id="mArea"></strong>
+        </div>
+        <div class="info-cell">
+          <span>交通與動線參考</span>
+          <strong id="mTransport"></strong>
+        </div>
+        <div class="info-cell">
+          <span>費用與預算參考（TWD）</span>
+          <strong id="mFee"></strong>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h4>出發前提醒</h4>
+        <p id="mTip"></p>
+      </div>
+
+      <div class="disclosure-box">
+        <strong>資料來源與限制（<span id="mSource"></span>）：</strong><br />
+        本筆資料取自交通部觀光署 TDX 開放資料，建議停留時間、交通動線與費用僅供行程初步參考（非即時報價或保證班次）。實際營業時間、交通路線與門票收費請以官方公告或現場為準。
+      </div>
+
+      <div class="modal-actions">
+        <button class="check-btn" id="mCheckBtn"></button>
+        <a class="btn-dark" id="mMapBtn" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none; display:inline-flex; align-items:center;">前往 Google 地圖確認 ↗</a>
+      </div>
     </div>
   </div>
 
   <script>
-    let allStops = [];
-    let currentPicks = [];
-
-    const REGION_MAP = {
-      NORTH: ["臺北市", "新北市", "基隆市", "桃園市", "新竹市", "新竹縣", "宜蘭縣"],
-      CENTRAL: ["苗栗縣", "臺中市", "彰化縣", "南投縣", "雲林縣"],
-      SOUTH: ["嘉義市", "嘉義縣", "臺南市", "高雄市", "屏東縣"],
-      EAST: ["花蓮縣", "臺東縣", "澎湖縣", "金門縣", "連江縣"]
+    const CLASS_MAP = {
+      "1": "自然風景", "2": "休閒農業", "3": "溫泉", "4": "文化古蹟",
+      "5": "生態教育", "6": "觀光工廠", "7": "商圈市集", "8": "宗教寺廟",
+      "9": "藝術展館", "10": "森林遊樂區", "11": "國家公園", "12": "海岸海灣",
+      "13": "湖泊潭池", "14": "步道登山", "15": "主題樂園", "16": "森林與自然景觀"
     };
 
-    function getVerifyBadge(status) {
-      if (status === "verified_clean") {
-        return { cls: "v-clean", label: "✓ AI 事實查核通過" };
+    const THEMES = [
+      {
+        id: "all",
+        label: "全部推薦路線",
+        keywords: [],
+        desc: "依上方設定的預算上限、停留時間與縣市條件，從公開景點庫中挑選順遊站點。"
+      },
+      {
+        id: "city-walk",
+        label: "半日慢走與城市探索",
+        keywords: ["園區", "街區", "公園", "廣場", "文創", "散步", "步道", "生態", "農"],
+        desc: "步調輕鬆、交通與動線平緩的散步與園區據點，適合半日至一日隨興走訪。"
+      },
+      {
+        id: "old-street",
+        label: "老街建築與在地小吃",
+        keywords: ["老街", "文化", "古蹟", "歷史", "廟", "寺", "書院", "眷村", "商圈", "市集"],
+        desc: "聚焦歷史街廓、傳統建築與在地聚落，建議預留步行與巷弄探索時間。"
+      },
+      {
+        id: "rainy-indoor",
+        label: "雨天備案・室內藝文",
+        keywords: ["館", "展覽", "藝文", "文創", "中心", "藝術", "美學", "故事", "觀光工廠"],
+        desc: "天候不穩時的室內替代方案，優先挑選具遮蔽空間、展覽與休憩機能的據點。"
+      },
+      {
+        id: "riverside",
+        label: "河岸單車與黃昏散步",
+        keywords: ["河", "碼頭", "海", "湖", "潭", "溪", "瀑布", "濕地", "森林", "風景", "自然", "遊樂區"],
+        desc: "親水河濱、湖畔與開闊自然景觀路線，適合午後至傍晚時段停留。"
       }
-      if (status === "ai_auto_corrected" || status === "partially_corrected_review_needed") {
-        return { cls: "v-fix", label: "✦ AI 自動勘誤修正" };
-      }
-      return { cls: "v-warn", label: "! 建議人工複核" };
+    ];
+
+    const LIMIT = { "2h": 2, "half": 3, "full": 5, "ALL": 30 };
+
+    function catName(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "景點";
+      if (CLASS_MAP[s]) return CLASS_MAP[s];
+      if (/^\d+$/.test(s)) return "景點";
+      return s;
     }
 
-    function makeShortSummary(text, maxLen = 88) {
-      const clean = (text || "").replace(/\s+/g, " ").trim();
-      return clean.length > maxLen ? clean.slice(0, maxLen) + "…" : clean;
+    function buildDetailGuide(stop, categoryLabel) {
+      const probe = `${stop.name} ${categoryLabel} ${stop.full_description || stop.description || ""}`;
+      const region = stop.area || stop.city || "該地區";
+      if (/森林|遊樂區|步道|山|瀑布|溪|湖|海|濕地|自然/.test(probe)) {
+        return {
+          stay: "2–4 小時（依步行與遊園深度調整）",
+          transport: `偏向自駕或先查往 ${region} 的客運／接駁班次，可串聯同區自然或景觀據點順遊`,
+          tip: "僅供參考，實際營業時間、票價與交通班次以官方公告為準；山區與戶外天候變化較快，建議留意氣象、穿好走的鞋並攜帶飲水。"
+        };
+      }
+      if (/館|文創|園區|中心|藝術|展覽|觀光工廠/.test(probe)) {
+        return {
+          stay: "1.5–2.5 小時",
+          transport: `多位於市區或交通節點周邊，可搭配大眾運輸與步行，並與 ${region} 周邊據點串聯`,
+          tip: "僅供參考，實際營業時間、票價與交通班次以官方公告為準；部分展館或體驗有固定休館日或場次，出發前可順手確認。"
+        };
+      }
+      if (/老街|古蹟|歷史|廟|寺|商圈|市集|碼頭/.test(probe)) {
+        return {
+          stay: "1.5–2 小時",
+          transport: `適合以步行逛街為主，建議搭配大眾運輸或先確認 ${region} 停車點，可順遊鄰近街區`,
+          tip: "僅供參考，實際營業時間、票價與交通班次以官方公告為準；假日或傍晚人潮較多，建議提早確認停車與餐飲營業時段。"
+        };
+      }
+      return {
+        stay: "1–2 小時",
+        transport: `可依行程動線搭配大眾運輸、自駕或轉乘前往，建議與 ${region} 順路站點一起安排`,
+        tip: "僅供參考，實際營業時間、票價與交通班次以官方公告為準；出發前建議再次確認現場開放狀況。"
+      };
     }
 
-    async function loadData() {
-      const candidates = ["data/draft_plans.json", "where-to-go-mvp/data/draft_plans.json"];
-      for (const url of candidates) {
+    function estCost(stop) {
+      if (typeof stop.estimated_cost === "number") return stop.estimated_cost;
+      if (stop.budget_tier === "free") return 0;
+      if (stop.budget_tier === "under_500") return 150;
+      return null;
+    }
+
+    let state = {
+      stops: [],
+      sourceMode: "",
+      generatedAt: "",
+      activeTheme: "all",
+      budget: "",
+      duration: "half",
+      city: "ALL",
+      q: "",
+      offset: 0,
+      tab: null,
+      checked: JSON.parse(localStorage.getItem("wtg_checked") || "{}")
+    };
+
+    async function init() {
+      for (const p of ["./data/draft_plans.json", "./where-to-go-mvp/data/draft_plans.json"]) {
         try {
-          const resp = await fetch(url + "?t=" + Date.now());
-          if (!resp.ok) continue;
-          const json = await resp.json();
-          if (json && Array.isArray(json.stops) && json.stops.length > 0) {
-            allStops = json.stops;
-            const sum = json.fact_check_summary || {};
-            document.getElementById("pipelineMeta").innerHTML = `
-              <span class="meta-pill">資料庫版本：v${json.pipeline_version || 1}</span>
-              <span class="meta-pill">收錄景點：${allStops.length} 筆</span>
-              <span class="meta-pill">AI 查核通過：${sum.clean ?? allStops.length} 筆</span>
-              <span class="meta-pill">自動勘誤：${sum.auto_corrected ?? 0} 筆</span>
-            `;
-            pickAndRender();
+          const r = await fetch(p, { cache: "no-store" });
+          if (!r.ok) continue;
+          const j = await r.json();
+          const stops = j.stops || (j.plans && j.plans[0] && j.plans[0].stops) || [];
+          if (stops.length) {
+            state.stops = stops;
+            state.sourceMode = j.source_mode || "TDX";
+            state.generatedAt = j.generated_at || "";
+            fillCities();
+            render();
             return;
           }
         } catch (e) {}
       }
+      render();
     }
 
-    function pickAndRender() {
-      const region = document.getElementById("regionSelect").value;
-      const budget = document.getElementById("budgetSelect").value;
-      const theme = document.getElementById("themeSelect").value;
+    function fillCities() {
+      const sel = document.getElementById("citySelect");
+      const cities = [...new Set(state.stops.map(s => s.city || (s.area || "").slice(0, 3)).filter(Boolean))];
+      sel.innerHTML = `<option value="ALL">全部縣市</option>` + cities.map(c => `<option value="${c}">${c}</option>`).join("");
+    }
 
-      let pool = allStops.filter(s => {
-        if (region !== "ALL") {
-          const allowed = REGION_MAP[region] || [];
-          if (!allowed.includes(s.city) && !allowed.includes(s.area)) return false;
+    function renderThemes() {
+      const ul = document.getElementById("themeList");
+      ul.innerHTML = THEMES.map(item => `
+        <li class="side-item ${item.id === state.activeTheme ? "active" : ""}" data-id="${item.id}">
+          <span>${item.label}</span>
+          <span>›</span>
+        </li>
+      `).join("");
+      ul.querySelectorAll(".side-item").forEach(li => {
+        li.onclick = () => {
+          state.activeTheme = li.dataset.id;
+          state.offset = 0;
+          render();
+        };
+      });
+    }
+
+    function syncForm() {
+      document.getElementById("budgetInput").value = state.budget === "" ? "" : state.budget;
+      document.getElementById("durationSelect").value = state.duration;
+      document.getElementById("citySelect").value = state.city;
+    }
+
+    function renderDrawer() {
+      const el = document.getElementById("drawer");
+      const txt = document.getElementById("drawerText");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+      if (!state.tab) { el.classList.remove("open"); return; }
+      el.classList.add("open");
+      txt.textContent = state.tab === "source"
+        ? `資料來源：${state.sourceMode || "TDX 政府開放資料"}，查詢時間：${state.generatedAt || "—"}。價格與營業時間為公開資料整理與預估，實際以官方公告為準。`
+        : "點擊卡片「查看詳情」可看完整簡介、建議停留時間、交通與動線參考及出發前提醒；點「尚未查核」可自行切換人工確認狀態。";
+    }
+
+    function openDetailModal(stop, key) {
+      const done = !!state.checked[key];
+      const categoryLabel = catName(stop.category);
+      const guide = buildDetailGuide(stop, categoryLabel);
+      const mapUrl = stop.google_maps_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.name + " " + (stop.area || ""))}`;
+      const fullIntro = stop.full_description || stop.description || "交通部觀光署公開景點資料，建議出發前透過官方管道確認最新開放狀態。";
+
+      document.getElementById("mKicker").textContent = `${categoryLabel} · ${stop.city || ""}`;
+      document.getElementById("mTitle").textContent = stop.name;
+      document.getElementById("mDesc").textContent = fullIntro;
+      document.getElementById("mStay").textContent = guide.stay;
+      document.getElementById("mArea").textContent = stop.area || stop.city || "依官方公告";
+      document.getElementById("mTransport").textContent = guide.transport;
+      document.getElementById("mFee").textContent = stop.fee_info || "依現場公告為準";
+      document.getElementById("mTip").textContent = guide.tip;
+      document.getElementById("mSource").textContent = `${stop.source || "TDX 開放資料"} · ${stop.queried_at || state.generatedAt || "—"}`;
+      document.getElementById("mMapBtn").href = mapUrl;
+
+      const mCheckBtn = document.getElementById("mCheckBtn");
+      mCheckBtn.textContent = done ? "✓ 已人工查核" : "標記為已查核";
+      mCheckBtn.className = `check-btn ${done ? "done" : ""}`;
+      mCheckBtn.onclick = () => {
+        state.checked[key] = !state.checked[key];
+        localStorage.setItem("wtg_checked", JSON.stringify(state.checked));
+        openDetailModal(stop, key);
+        render();
+      };
+
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function pickStops() {
+      const theme = THEMES.find(t => t.id === state.activeTheme) || THEMES[0];
+      const maxB = state.budget === "" || Number.isNaN(Number(state.budget)) ? null : Number(state.budget);
+
+      let list = state.stops.filter(s => {
+        const c = s.city || (s.area || "").slice(0, 3);
+        const hay = `${s.name} ${catName(s.category)} ${s.area} ${s.full_description || s.description || ""}`.toLowerCase();
+
+        if (theme.keywords.length > 0) {
+          if (!theme.keywords.some(k => hay.includes(k.toLowerCase()))) return false;
         }
-        if (budget !== "ALL" && s.budget_tier !== budget) return false;
-        if (theme === "NATURE" && !/(森林|山|溪|瀑布|濕地|步道|海岸|國家公園)/.test(s.name + (s.full_description || ""))) return false;
-        if (theme === "CULTURE" && !/(古蹟|文化|博物館|老街|神社|園區|紀念|藝術)/.test(s.name + (s.full_description || ""))) return false;
+        if (state.city !== "ALL" && c !== state.city) return false;
+        if (maxB !== null) {
+          const cost = estCost(s);
+          if (cost !== null && cost > maxB) return false;
+          if (maxB === 0 && s.budget_tier !== "free") return false;
+        }
+        if (state.q && !hay.includes(state.q.toLowerCase())) return false;
         return true;
       });
 
-      if (pool.length < 3) pool = [...allStops];
-      const shuffled = [...pool].sort(() => Math.random() - 0.5);
-      currentPicks = shuffled.slice(0, 3);
+      const total = list.length;
+      const cap = LIMIT[state.duration] || 30;
+      if (total > cap && state.duration !== "ALL") {
+        const start = (state.offset * cap) % total;
+        list = list.slice(start).concat(list.slice(0, start)).slice(0, cap);
+      }
+      return { list, total, theme };
+    }
 
-      const container = document.getElementById("cardsContainer");
-      container.innerHTML = currentPicks.map((s, idx) => {
-        const badge = getVerifyBadge(s.verified_by);
-        const summary = makeShortSummary(s.description || s.full_description);
+    function render() {
+      renderThemes();
+      renderDrawer();
+      const { list, total, theme } = pickStops();
+      const cityLabel = state.city === "ALL" ? "全台" : state.city;
+      const budgetLabel = state.budget === "" ? "不限預算" : `${state.budget} 元內`;
+
+      document.getElementById("pathText").textContent = `首頁 / ${theme.label} / ${cityLabel}`;
+      document.getElementById("metaText").textContent = `${state.stops.length} 筆資料 · ${state.generatedAt}`;
+      document.getElementById("headingTitle").textContent = `${theme.label}（${cityLabel}・${budgetLabel}）`;
+      document.getElementById("countText").textContent = `符合 ${total} 筆，顯示 ${list.length} 站`;
+      document.getElementById("descText").textContent = theme.desc;
+
+      const grid = document.getElementById("grid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty">此分類與預算條件下暫無符合景點，可切換左側分類、調高預算或按「重設」。</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((s, idx) => {
+        const key = `${s.name}_${s.order || idx}`;
+        const done = !!state.checked[key];
+        const mapUrl = s.google_maps_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name + " " + (s.area || ""))}`;
         return `
           <article class="spot-card">
             <div>
               <div class="spot-top">
-                <span class="area-tag">第 ${idx + 1} 站｜${s.area || "台灣"}</span>
-                <span class="verify-badge ${badge.cls}">${badge.label}</span>
+                <div class="spot-kicker">${catName(s.category)}</div>
+                <div class="spot-place">${s.area || cityLabel}</div>
               </div>
-              <h3>${s.name}</h3>
-              <p class="spot-summary">${summary}</p>
+              <div class="spot-main">
+                <h2 class="spot-name">${s.name}</h2>
+                <p class="spot-desc">${s.description || s.full_description || "交通部觀光署公開景點資料。"}</p>
+                <div class="spot-sub">${s.fee_info || "依現場公告"}</div>
+              </div>
             </div>
-            <div>
-              <div class="spot-meta">
-                <div>🎫 費用：${s.fee_info || "依現場公告為準"}</div>
-                <div>🕒 時間：${s.open_time || "依官方公告為準"}</div>
-              </div>
-              <div class="spot-actions">
-                <button class="btn-detail" onclick="openModal(${idx})">查看詳情與查核軌跡</button>
-                <a class="btn-map" href="${s.google_maps_url || "#"}" target="_blank" rel="noopener">開啟地圖</a>
+            <div class="spot-foot">
+              <button class="check-btn ${done ? "done" : ""}" data-k="${key}">${done ? "已查核" : "尚未查核"}</button>
+              <div class="foot-links">
+                <button class="detail-btn" data-detail="${idx}">查看詳情</button>
+                <a class="map-btn" href="${mapUrl}" target="_blank" rel="noopener noreferrer">開啟地圖</a>
               </div>
             </div>
           </article>
         `;
       }).join("");
+
+      grid.querySelectorAll("[data-k]").forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.k;
+          state.checked[k] = !state.checked[k];
+          localStorage.setItem("wtg_checked", JSON.stringify(state.checked));
+          render();
+        };
+      });
+
+      grid.querySelectorAll("[data-detail]").forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.detail);
+          const s = list[idx];
+          const key = `${s.name}_${s.order || idx}`;
+          openDetailModal(s, key);
+        };
+      });
     }
 
-    function openModal(idx) {
-      const s = currentPicks[idx];
-      if (!s) return;
-      const badge = getVerifyBadge(s.verified_by);
-      document.getElementById("modalTitle").textContent = s.name;
-      document.getElementById("modalMeta").textContent = `地區：${s.area || "台灣"}｜費用：${s.fee_info || "依現場公告"}`;
-      document.getElementById("modalFullDesc").textContent = s.full_description || s.description || "暫無詳細介紹";
-
-      const notes = Array.isArray(s.audit_notes) && s.audit_notes.length
-        ? `<ul>${s.audit_notes.map(n => `<li>${n}</li>`).join("")}</ul>`
-        : "<div>三道事實查核演算法（去重、語意矛盾比對、時效檢核）均無異常。</div>";
-
-      document.getElementById("modalAuditBox").innerHTML = `
-        <strong>事實查核狀態：${badge.label}</strong>
-        ${notes}
-      `;
-      document.getElementById("detailModal").classList.add("open");
-    }
-
-    document.getElementById("closeModalBtn").onclick = () => document.getElementById("detailModal").classList.remove("open");
-    document.getElementById("detailModal").onclick = (e) => {
+    document.getElementById("mClose").onclick = () => document.getElementById("detailModal").classList.remove("open");
+    document.getElementById("detailModal").onclick = e => {
       if (e.target.id === "detailModal") document.getElementById("detailModal").classList.remove("open");
     };
-    document.getElementById("generateBtn").onclick = pickAndRender;
 
-    document.getElementById("toggleStage2Btn").onclick = () => {
-      document.getElementById("stage2Box").classList.toggle("open");
+    document.getElementById("budgetInput").addEventListener("input", e => {
+      state.budget = e.target.value.trim();
+      state.offset = 0;
+      render();
+    });
+    ["durationSelect", "citySelect"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        state.duration = document.getElementById("durationSelect").value;
+        state.city = document.getElementById("citySelect").value;
+        state.offset = 0;
+        render();
+      });
+    });
+    document.getElementById("nextBtn").onclick = () => { state.offset += 1; render(); };
+    document.getElementById("resetBtn").onclick = () => {
+      state.activeTheme = "all"; state.budget = ""; state.duration = "half"; state.city = "ALL"; state.q = ""; state.offset = 0;
+      document.getElementById("searchBox").value = "";
+      syncForm(); render();
     };
+    document.getElementById("homeBtn").onclick = () => document.getElementById("resetBtn").click();
+    document.getElementById("searchBox").addEventListener("input", e => { state.q = e.target.value.trim(); state.offset = 0; render(); });
+    document.querySelectorAll(".nav-btn").forEach(b => {
+      b.onclick = () => { state.tab = state.tab === b.dataset.tab ? null : b.dataset.tab; renderDrawer(); };
+    });
+    document.getElementById("closeDrawer").onclick = () => { state.tab = null; renderDrawer(); };
 
-    document.getElementById("applyStage2Btn").onclick = () => {
-      const t = document.getElementById("transportSelect").value;
-      const c = document.getElementById("companionSelect").value;
-      const m = document.getElementById("mealSelect").value;
-      const names = currentPicks.map(s => s.name).join(" → ");
-      document.getElementById("stage2Advice").textContent =
-        `✓ 已為「${names}」套用進階策略：採用【${t}】，針對【${c}】自動放寬每站停留 30 分鐘，並已於第 2 站周邊標記【${m}】推薦名單。`;
-    };
-
-    document.getElementById("genVideoBtn").onclick = () => {
-      const box = document.getElementById("videoPreviewBox");
-      box.classList.add("open");
-      const grid = document.getElementById("storyboardGrid");
-      grid.innerHTML = currentPicks.map((s, i) => `
-        <div class="frame-card">
-          <div style="color:#fcd34d; font-weight:700; margin-bottom:4px;">鏡頭 ${i + 1}（00:0${i * 5} - 00:0${(i + 1) * 5}）</div>
-          <div style="font-weight:700; font-size:0.95rem;">${s.name}</div>
-          <div style="opacity:0.85; margin-top:4px;">大字字幕：「走進${s.area || "台灣"}最美風景，留下今日最暖回憶」</div>
-        </div>
-      `).join("");
-    };
-
-    loadData();
+    init();
   </script>
 </body>
 </html>
