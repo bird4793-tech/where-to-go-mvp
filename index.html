@@ -977,7 +977,7 @@
               </div>
               <div class="spot-main">
                 <h2 class="spot-name">${s.name}</h2>
-                <p class="spot-desc">${(s.full_description || s.description) || "交通部觀光署公開景點資料。"}</p>
+                <p class="spot-desc">${(() => { const t = (s.description || s.full_description || "交通部觀光署公開景點資料。").replace(/\s+/g, " ").trim(); return t.length > 85 ? t.slice(0, 85) + "…" : t; })()}</p>
                 <div class="spot-sub">${s.fee_info || "依現場公告"}</div>
               </div>
             </div>
