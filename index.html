@@ -389,12 +389,18 @@
       background: var(--surface);
       padding: 12px 14px;
       font-size: 12px;
+      cursor: pointer;
+    }
+    .frame-item:hover {
+      border-color: var(--text);
     }
     .frame-item strong {
       display: block;
       font-size: 13px;
       margin: 4px 0;
       color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
     /* 詳情彈窗：不變色，固定淺灰與純白 */
@@ -745,6 +751,11 @@
       return s;
     }
 
+    function shortDesc(stop, maxLen = 85) {
+      const raw = (stop.description || stop.full_description || "交通部觀光署公開景點資料。").replace(/\s+/g, " ").trim();
+      return raw.length > maxLen ? raw.slice(0, maxLen) + "…" : raw;
+    }
+
     function verifyLabel(stop, manualDone) {
       if (manualDone) return "✓ 已人工查核";
       const v = stop.verified_by || "";
@@ -977,7 +988,7 @@
               </div>
               <div class="spot-main">
                 <h2 class="spot-name">${s.name}</h2>
-                <p class="spot-desc">${(() => { const t = (s.description || s.full_description || "交通部觀光署公開景點資料。").replace(/\s+/g, " ").trim(); return t.length > 85 ? t.slice(0, 85) + "…" : t; })()}</p>
+                <p class="spot-desc">${shortDesc(s, 85)}</p>
                 <div class="spot-sub">${s.fee_info || "依現場公告"}</div>
               </div>
             </div>
@@ -1060,7 +1071,7 @@
         交通策略：${t}｜同行節奏：${c}（建議每站多預留 20–30 分鐘緩衝）｜餐飲安排：${m}。`;
     };
 
-    // To B 旅行社加值模組：一鍵旅遊短影音分鏡預覽
+    // To B 旅行社加值模組：一鍵旅遊短影音分鏡預覽（支援點擊查看該鏡頭景點詳情）
     document.getElementById("genVideoBtn").onclick = () => {
       const picks = state.currentList.slice(0, 3);
       const box = document.getElementById("videoResult");
@@ -1069,18 +1080,26 @@
         box.textContent = "目前篩選條件下無景點，請先調整條件產生路線後再預覽短影音腳本。";
         return;
       }
+      const fmtSec = sec => `00:${String(sec).padStart(2, "0")}`;
       box.innerHTML = `
         <div><strong>自動影音成片規格：</strong>直式 9:16（適合 LINE 群組與長輩分享）｜配樂：溫暖輕快鋼琴曲｜預計渲染：12 秒</div>
         <div class="storyboard-list">
           ${picks.map((s, i) => `
-            <div class="frame-item">
-              <span>鏡頭 ${i + 1}（00:0${i * 5} – 00:0${(i + 1) * 5}）</span>
+            <div class="frame-item" data-vframe="${i}" title="點擊查看此鏡頭景點詳情">
+              <span>鏡頭 ${i + 1}（${fmtSec(i * 5)} – ${fmtSec((i + 1) * 5)}）</span>
               <strong>${s.name}</strong>
               <div>大字字幕：「走訪${s.area || "台灣"}特色據點，留下今日美好回憶」</div>
             </div>
           `).join("")}
         </div>
       `;
+      box.querySelectorAll("[data-vframe]").forEach(card => {
+        card.onclick = () => {
+          const idx = Number(card.dataset.vframe);
+          const s = picks[idx];
+          openDetailModal(s, `${s.name}_${s.order || idx}`);
+        };
+      });
     };
 
     init();
