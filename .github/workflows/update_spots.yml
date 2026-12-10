@@ -1,0 +1,64 @@
+name: Auto Fetch & Fact-Check TDX Spots
+
+on:
+  schedule:
+    # 每週一與週四 台灣時間 06:00 (UTC 22:00) 自動執行資料更新與事實查核
+    - cron: '0 22 * * 0,3'
+  workflow_dispatch:
+    # 允許在 GitHub Actions 頁面手動點擊「Run workflow」即時觸發展示
+
+permissions:
+  contents: write
+
+jobs:
+  update-and-verify-spots:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install certifi
+
+      - name: Run TDX Fetch & 3-Stage Fact-Check Pipeline
+        env:
+          TDX_CLIENT_ID: ${{ secrets.TDX_CLIENT_ID }}
+          TDX_CLIENT_SECRET: ${{ secrets.TDX_CLIENT_SECRET }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          # 自動兼容根目錄或雙層 where-to-go-mvp/where-to-go-mvp 目錄結構
+          if [ -d "where-to-go-mvp/pipeline" ]; then
+            WORK_DIR="where-to-go-mvp"
+          else
+            WORK_DIR="."
+          fi
+          cd "$WORK_DIR"
+
+          if [ -n "$TDX_CLIENT_ID" ] && [ -n "$TDX_CLIENT_SECRET" ]; then
+            echo "偵測到 TDX 金鑰，從政府開放資料平台抓取最新景點..."
+            python pipeline/fetch_tdx_spots.py
+          else
+            echo "未設定 TDX 金鑰，直接對現有資料庫執行三道事實查核演算法..."
+          fi
+
+          python pipeline/fact_check_pipeline.py
+
+      - name: Commit & Push Updated Data
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "資料無變動，略過 Commit。"
+          else
+            git commit -m "chore(data): auto-update & fact-check TDX spots via GitHub Actions"
+            git push
+          fi
