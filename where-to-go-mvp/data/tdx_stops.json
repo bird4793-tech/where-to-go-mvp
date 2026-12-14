@@ -1,7 +1,7 @@
 {
   "project": "WHERE TO GO 去哪玩",
   "source_mode": "TDX 政府開放資料 (API)",
-  "generated_at": "2026-12-10T15:13:20+08:00",
+  "generated_at": "2026-12-14T17:53:35+08:00",
   "stops": [
     {
       "order": 1,
@@ -16,7 +16,7 @@
       "estimated_cost": null,
       "fee_info": "需購票入園／依現場公告票價為準（AI 勘誤修正）",
       "source": "TDX 政府開放資料 (API)",
-      "queried_at": "2026-12-10T15:13:20+08:00",
+      "queried_at": "2026-12-14T17:53:35+08:00",
       "verified_by": "ai_auto_corrected",
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=%E5%A4%AA%E5%B9%B3%E5%B1%B1%E5%9C%8B%E5%AE%B6%E6%A3%AE%E6%9E%97%E9%81%8A%E6%A8%82%E5%8D%80%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E5%A4%A7%E5%90%8C%E9%84%89",
       "audit_notes": [
@@ -291,7 +291,7 @@
       "estimated_cost": null,
       "fee_info": "依現場公告為準",
       "source": "TDX 政府開放資料 (API)",
-      "queried_at": "2026-12-10T15:13:20+08:00",
+      "queried_at": "2026-12-14T17:53:35+08:00",
       "verified_by": "human_review_required",
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=%E5%90%91%E9%99%BD%E5%9C%8B%E5%AE%B6%E6%A3%AE%E6%9E%97%E9%81%8A%E6%A8%82%E5%8D%80%20%E8%87%BA%E6%9D%B1%E7%B8%A3%E6%B5%B7%E7%AB%AF%E9%84%89",
       "audit_notes": [
@@ -1467,7 +1467,7 @@
       "estimated_cost": null,
       "fee_info": "依現場公告為準",
       "source": "TDX 政府開放資料 (API)",
-      "queried_at": "2026-12-10T15:13:20+08:00",
+      "queried_at": "2026-12-14T17:53:35+08:00",
       "verified_by": "human_review_required",
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=%E5%B0%8F%E8%A5%BF%E9%96%80%E6%A8%A1%E7%AF%84%E5%BB%81%20%E9%87%91%E9%96%80%E7%B8%A3%E9%87%91%E5%9F%8E%E9%8E%AE",
       "audit_notes": [
@@ -2053,7 +2053,7 @@
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=%E9%99%BD%E6%98%8E%E6%B9%96%20%E9%87%91%E9%96%80%E7%B8%A3%E9%87%91%E6%B9%96%E9%8E%AE"
     }
   ],
-  "pipeline_version": 2,
+  "pipeline_version": 3,
   "fact_check_summary": {
     "total": 120,
     "clean": 117,
