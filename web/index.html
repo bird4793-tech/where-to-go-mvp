@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WHERE TO GO 去哪玩 — 主題方案一覽</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --panel: #f6f7f6;
+      --ink: #1f2421;
+      --sub: #5f6662;
+      --mute: #949b97;
+      --line: #e3e6e4;
+      --brand: #1e463a;
+      --brand-soft: #eef3f1;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .site-header { border-bottom: 1px solid var(--line); background: #ffffff; }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 24px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand-group { display: flex; align-items: baseline; gap: 28px; flex-wrap: wrap; }
+
+    .brand-logo {
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.04em;
+      color: var(--brand);
+      text-decoration: none;
+    }
+
+    .brand-logo span { font-weight: 700; font-size: 17px; margin-left: 6px; color: var(--ink); }
+
+    .top-nav { display: flex; gap: 20px; font-size: 13px; color: var(--ink); flex-wrap: wrap; }
+
+    .top-nav span::after { content: " ⌄"; font-size: 12px; color: var(--sub); }
+
+    .search-pill {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: var(--mute);
+      min-width: 210px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sub-bar {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--sub);
+    }
+
+    .breadcrumb span { margin: 0 6px; color: var(--mute); }
+    .pipeline-meta { font-family: var(--mono); font-size: 11px; color: var(--sub); }
+
+    .layout {
+      max-width: 1200px;
+      margin: 8px auto 72px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .search-pill { display: none; }
+    }
+
+    .side-group { margin-bottom: 18px; }
+
+    .side-item {
+      padding: 8px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--ink);
+    }
+
+    .side-item.active { font-weight: 600; color: var(--brand); }
+    .side-item .arrow { color: var(--sub); font-size: 12px; }
+
+    .side-rule-box {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--sub);
+      line-height: 1.7;
+    }
+
+    .side-rule-title { color: var(--ink); font-weight: 600; margin-bottom: 6px; }
+
+    .plan-intro { padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid var(--line); }
+
+    .plan-intro-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+
+    .plan-intro h1 { margin: 0; font-size: 18px; font-weight: 600; }
+
+    .review-chip {
+      font-size: 11px;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid #c9d8d3;
+      padding: 1px 8px;
+      border-radius: 2px;
+    }
+
+    .plan-intro p { margin: 0; font-size: 13px; color: var(--sub); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px 20px;
+    }
+
+    @media (max-width: 1024px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+
+    .item-card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: border-color 0.15s ease;
+    }
+
+    .item-card:hover { border-color: #b7c2bc; }
+
+    .stop-index {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: var(--ink);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      letter-spacing: 0.05em;
+    }
+
+    .visual-box {
+      height: 148px;
+      background: var(--panel);
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+    }
+
+    .visual-cat { font-size: 11px; letter-spacing: 0.12em; color: var(--mute); margin-bottom: 4px; }
+    .visual-area { font-size: 14px; font-weight: 500; color: var(--ink); }
+    .item-tagline { font-size: 11.5px; font-weight: 600; color: var(--brand); margin-bottom: 2px; }
+    .item-name { font-size: 14px; font-weight: 500; color: var(--ink); margin: 0 0 10px; }
+
+    .item-trace {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--sub);
+      border-top: 1px solid #f0f2f1;
+      padding-top: 8px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .item-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .status-text { font-size: 12px; font-weight: 600; color: var(--brand); }
+
+    a.map-action {
+      font-size: 12px;
+      color: var(--ink);
+      text-decoration: none;
+      border: 1px solid #c5cbc8;
+      padding: 4px 10px;
+      background: #ffffff;
+      transition: all 0.15s ease;
+    }
+
+    a.map-action:hover { border-color: var(--brand); background: var(--brand); color: #ffffff; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a class="brand-logo" href="#">WHERE TO GO<span>去哪玩</span></a>
+        <nav class="top-nav">
+          <span>主題分類</span>
+          <span>地區探索</span>
+          <span>可追溯說明</span>
+          <span>人工查核規範</span>
+        </nav>
+      </div>
+      <div class="search-pill">
+        <span>搜尋主題或停靠點（MVP 預留）</span>
+        <span>⌕</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="sub-bar">
+    <div class="breadcrumb">首頁<span>›</span>主題方案<span>›</span><strong id="crumb-theme">半日慢走與城市探索</strong></div>
+    <div id="pipeline-meta" class="pipeline-meta">載入資料中...</div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-group">
+        <div class="side-item active"><span>半日慢走與城市探索</span><span class="arrow">⌄</span></div>
+        <div class="side-item"><span>老街建築與在地小吃</span><span class="arrow">⌄</span></div>
+        <div class="side-item"><span>雨天備案 · 室內藝文</span><span class="arrow">⌄</span></div>
+        <div class="side-item"><span>河岸單車與黃昏散步</span><span class="arrow">⌄</span></div>
+      </div>
+
+      <div class="side-rule-box">
+        <div class="side-rule-title">MVP 服務邊界</div>
+        <div>・僅整合公開資料與路線初稿</div>
+        <div>・每站附來源與查詢時間</div>
+        <div>・提供 Google 地圖跳轉</div>
+        <div>・不代訂／不收款／無低價保證</div>
+        <div>・免註冊、免登入即可瀏覽</div>
+      </div>
+    </aside>
+
+    <main id="main-content"></main>
+  </div>
+
+  <script>
+    function reviewStatusText(v) {
+      if (v === "human_verified") {
+        return "已人工查核";
+      }
+      return "待人工查核";
+    }
+
+    function padStopNumber(n) {
+      if (n < 10) {
+        return "0" + n;
+      }
+      return String(n);
+    }
+
+    var fallback = {
+      generator_used: "本地備援顯示",
+      generated_at: "2026-12-08T12:00:00+08:00",
+      plans: [
+        {
+          theme: "半日慢走與城市探索",
+          area: "台北市",
+          summary: "以「大稻埕碼頭貨櫃市集、松山文創園區、剝皮寮歷史街區」串聯的半日慢走與城市探索方案初稿，適合安排半日至一日輕鬆走訪；實際開放時間與路線請以官方資訊與人工查核為準。",
+          verified_by: "human_review_pending",
+          stops: [
+            {
+              order: 1,
+              name: "大稻埕碼頭貨櫃市集",
+              category: "河岸散步",
+              area: "台北市大同區",
+              source: "TDX 模擬測試資料",
+              queried_at: "2026-12-08T12:00:00+08:00",
+              verified_by: "human_review_pending",
+              google_maps_url: "https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E7%A8%BB%E5%9F%95%E7%A2%BC%E9%A0%AD%E8%B2%A8%E6%AB%83%E5%B8%82%E9%9B%86%20%E5%8F%B0%E5%8C%97"
+            }
+          ]
+        }
+      ]
+    };
+
+    function buildCardHtml(stop, index, defaultArea) {
+      var rank = stop.order ? stop.order : (index + 1);
+      var areaText = stop.area ? stop.area : (defaultArea || "台北市");
+      var categoryText = stop.category ? stop.category : "景點分類";
+      var sourceText = stop.source ? stop.source : "-";
+      var queriedText = stop.queried_at ? stop.queried_at : "-";
+      var statusText = reviewStatusText(stop.verified_by);
+      var mapHtml = "";
+
+      if (stop.google_maps_url) {
+        mapHtml = '<a class="map-action" href="' + stop.google_maps_url + '" target="_blank" rel="noopener noreferrer">開啟地圖</a>';
+      }
+
+      return (
+        '<article class="item-card">' +
+          '<div class="stop-index">STOP ' + padStopNumber(rank) + '</div>' +
+          '<div>' +
+            '<div class="visual-box">' +
+              '<div class="visual-cat">' + categoryText + '</div>' +
+              '<div class="visual-area">' + areaText + '</div>' +
+            '</div>' +
+            '<div class="item-tagline">' + categoryText + '</div>' +
+            '<h2 class="item-name">' + stop.name + '</h2>' +
+            '<div class="item-trace">' +
+              '<div>來源：' + sourceText + '</div>' +
+              '<div>查詢：' + queriedText + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="item-footer">' +
+            '<span class="status-text">' + statusText + '</span>' +
+            mapHtml +
+          '</div>' +
+        '</article>'
+      );
+    }
+
+    function render(data, isLive) {
+      var metaEl = document.getElementById("pipeline-meta");
+      var sourceMode = isLive ? "data/draft_plans.json" : "fallback";
+      metaEl.textContent =
+        sourceMode +
+        " ｜ " + (data.generator_used || "-") +
+        " ｜ " + (data.generated_at || "-");
+
+      var plan = (data.plans || [])[0];
+      if (!plan) {
+        return;
+      }
+
+      document.getElementById("crumb-theme").textContent = plan.theme || "主題方案";
+
+      var stops = plan.stops || [];
+      var cards = [];
+      for (var i = 0; i < stops.length; i++) {
+        cards.push(buildCardHtml(stops[i], i, plan.area));
+      }
+
+      var planArea = plan.area || "-";
+      var planChip = reviewStatusText(plan.verified_by);
+      var planSummary = plan.summary || "";
+
+      document.getElementById("main-content").innerHTML =
+        '<div class="plan-intro">' +
+          '<div class="plan-intro-top">' +
+            '<h1>' + plan.theme + '（' + planArea + '）</h1>' +
+            '<span class="review-chip">' + planChip + '</span>' +
+          '</div>' +
+          '<p>' + planSummary + '</p>' +
+        '</div>' +
+        '<div class="grid">' + cards.join("") + '</div>';
+    }
+
+    fetch("../data/draft_plans.json")
+      .then(function(r) {
+        if (!r.ok) {
+          throw new Error("fetch failed");
+        }
+        return r.json();
+      })
+      .then(function(d) {
+        render(d, true);
+      })
+      .catch(function() {
+        render(fallback, false);
+      });
+  </script>
