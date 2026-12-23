@@ -22,6 +22,10 @@
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
     }
 
+    .search-input::-webkit-search-cancel-button {
+      cursor: pointer;
+    }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -813,7 +817,7 @@
       </div>
 
       <div class="top-tools">
-        <input type="text" class="search-input" id="searchBox" placeholder="搜尋基隆・臺南景點..." />
+        <input type="search" class="search-input" id="searchBox" placeholder="搜尋基隆・臺南景點..." />
         <button class="icon-pill" data-tab="source">資料來源</button>
         <button class="icon-pill" data-tab="note">查核說明</button>
         <button id="googleAuthBtn" class="auth-pill" type="button">登入 / 註冊</button>
@@ -1347,7 +1351,7 @@ if (isMember) {
           render();
         };
       });
-      
+
       document.querySelectorAll("[data-detail]").forEach(el => {
         el.onclick = () => {
           const idx = Number(el.dataset.detail);
