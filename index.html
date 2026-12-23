@@ -12,9 +12,9 @@
       --border: #e4e4e7;
       --text: #111111;
       --muted: #71717a;
-      --brand: #3b82f6;       /* 取自紙飛機 Logo 天空藍 */
-      --brand-dark: #2563eb;
-      --brand-soft: #eff6ff;
+      --brand: #fb923c;
+      --brand-dark: #ea580c;
+      --brand-soft: #fff7ed;
       --ink: #111111;
       --radius-xl: 28px;
       --radius-lg: 20px;
@@ -58,6 +58,7 @@
       cursor: pointer;
     }
     .brand-logo {
+      mix-blend-mode: multiply;
       width: 38px;
       height: 38px;
       object-fit: contain;
@@ -323,7 +324,7 @@
       overflow: hidden;
     }
     .hero-banner {
-      background: linear-gradient(135deg, #e0f2fe 0%, #eff6ff 55%, #f8fafc 100%);
+      background: linear-gradient(135deg, #f8f8f8 0%, #ffffff 100%);
       padding: 26px 24px 22px;
       position: relative;
       display: flex;
@@ -437,8 +438,8 @@
         -45deg,
         var(--brand),
         var(--brand) 4px,
-        #60a5fa 4px,
-        #60a5fa 8px
+        #fdba74 4px,
+        #fdba74 8px
       );
     }
     .bar-col small { font-size: 10px; color: var(--muted); }
