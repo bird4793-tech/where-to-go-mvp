@@ -481,6 +481,11 @@
       transition: transform 0.18s ease, border-color 0.18s ease;
     }
     .spot-card:hover { transform: translateY(-2px); border-color: #cbd5e1; }
+    .spot-card { cursor: pointer; }
+    .spot-card.selected {
+      border: 2px solid var(--brand);
+      background: var(--brand-soft);
+    }
     .spot-top {
       display: flex;
       justify-content: space-between;
@@ -1092,6 +1097,7 @@
       q: "",
       offset: 0,
       tab: null,
+      selectedKey: null,
       checked: JSON.parse(localStorage.getItem("wtg_checked") || "{}"),
       favorites: JSON.parse(localStorage.getItem("wtg_favorites") || "{}")
     };
@@ -1223,25 +1229,37 @@ if (isMember) {
         ? `AI 查核通過 ${sum.clean ?? 0} / 自動勘誤 ${sum.auto_corrected ?? 0}`
         : "支援三道 AI 事實查核";
 
-      // 預算統計
-      let totalCost = 0, unknown = 0;
-      list.forEach(s => {
-        const c = estCost(s);
-        if (c === null) unknown += 1;
-        else totalCost += c;
-      });
-      const allUnknown = list.length > 0 && unknown === list.length;
-      const costSummary = allUnknown
-        ? "依現場公告"
-        : `NT$ ${totalCost.toLocaleString()}`;
-      document.getElementById("heroCost").textContent = allUnknown
-        ? `目前路線票價依現場公告（共 ${list.length} 站）`
-        : `目前路線預估 ${costSummary}${unknown ? `（另 ${unknown} 站依現場）` : ""}`;
-      document.getElementById("totalCostText").textContent = costSummary;
+      // 預算統計（若單獨選中某張卡片，右邊就顯示該站金額）
+      const selectedStop = state.selectedKey
+        ? list.find((s, i) => `${s.name}_${s.order || i}` === state.selectedKey)
+        : null;
+
+      if (selectedStop) {
+        const c = estCost(selectedStop);
+        const label = c === null ? "依現場公告" : c === 0 ? "免費" : `NT$ ${c.toLocaleString()}`;
+        document.getElementById("totalCostText").textContent = label;
+        document.getElementById("heroCost").textContent = `已選單站「${selectedStop.name}」：${label}`;
+        document.getElementById("budgetNote").textContent = `目前僅顯示「${selectedStop.name}」的費用（${selectedStop.fee_info || "依現場公告"}）。再點一次卡片可返回整趟加總。`;
+      } else {
+        let totalCost = 0, unknown = 0;
+        list.forEach(s => {
+          const c = estCost(s);
+          if (c === null) unknown += 1;
+          else totalCost += c;
+        });
+        const allUnknown = list.length > 0 && unknown === list.length;
+        const costSummary = allUnknown
+          ? "依現場公告"
+          : `NT$ ${totalCost.toLocaleString()}`;
+        document.getElementById("heroCost").textContent = allUnknown
+          ? `目前路線票價依現場公告（共 ${list.length} 站）`
+          : `目前路線預估 ${costSummary}${unknown ? `（另 ${unknown} 站依現場）` : ""}`;
+        document.getElementById("totalCostText").textContent = costSummary;
+        document.getElementById("budgetNote").textContent = allUnknown
+          ? `目前顯示的 ${list.length} 個站點票價皆未提供或依現場公告，不冒充為免費。實際收費請以官方為準。`
+          : `已加總目前顯示的 ${list.length} 個站點預估基礎費用（TWD）${unknown ? `，其中 ${unknown} 站依現場公告` : ""}。點任一卡片可單獨查看該站金額。`;
+      }
       document.getElementById("countText").textContent = `符合 ${total} 筆，顯示 ${list.length} 站`;
-      document.getElementById("budgetNote").textContent = allUnknown
-        ? `目前顯示的 ${list.length} 個站點票價皆未提供或依現場公告，不冒充為免費。實際收費請以官方為準。`
-        : `已加總目前顯示的 ${list.length} 個站點預估基礎費用（TWD）${unknown ? `，其中 ${unknown} 站依現場公告` : ""}。實際收費以官方公告為準。`;
 
       // 中欄卡片清單
       const grid = document.getElementById("grid");
@@ -1256,7 +1274,7 @@ if (isMember) {
           const mapUrl = s.google_maps_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name + " " + (s.area || ""))}`;
           const txt = (s.description || s.full_description || "公開觀光景點資料。").replace(/\s+/g, " ").trim();
           return `
-            <article class="spot-card">
+            <article class="spot-card ${state.selectedKey === key ? "selected" : ""}" data-select="${key}">
               <div>
                 <div class="spot-top">
                   <span class="spot-cat">${catName(s.category)}</span>
@@ -1312,6 +1330,15 @@ if (isMember) {
         };
       
       });
+      document.querySelectorAll("[data-select]").forEach(card => {
+        card.onclick = (e) => {
+          if (e.target.closest("button, a")) return;
+          const k = card.dataset.select;
+          state.selectedKey = state.selectedKey === k ? null : k;
+          render();
+        };
+      });
+
       document.querySelectorAll("[data-k]").forEach(btn => {
         btn.onclick = () => {
           const k = btn.dataset.k;
@@ -1320,6 +1347,7 @@ if (isMember) {
           render();
         };
       });
+      
       document.querySelectorAll("[data-detail]").forEach(el => {
         el.onclick = () => {
           const idx = Number(el.dataset.detail);
