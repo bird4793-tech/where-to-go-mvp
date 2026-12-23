@@ -222,23 +222,97 @@
       .col-right { grid-template-columns: 1fr; }
       .search-wrap, .search-wrap .search-input { width: 100%; }
 
+      /* 手機版：探索主題改 2x2 卡片 */
+      .sub-nav-row .dim-nav {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        background: transparent;
+        border: none;
+        padding: 0;
+        overflow: visible;
+      }
+      .sub-nav-row .dim-btn {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 12px 10px;
+        text-align: left;
+        font-size: 13px;
+        box-shadow: var(--shadow);
+      }
+      .sub-nav-row .dim-btn.active {
+        background: var(--ink);
+        color: #fff;
+        border-color: var(--ink);
+      }
+
+      /* 手機版：快速篩選改 2x2 網格 + 橘色 CTA 按鈕 */
+      .ctrl-stack {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .btn-black {
+        background: var(--brand);
+        color: #fff;
+        font-weight: 700;
+        margin-top: 12px;
+      }
+
+      /* 手機版：站點清單改橫向滑動卡片 */
+      .spots-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 12px;
+        padding-bottom: 8px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .spot-card {
+        min-width: 82%;
+        scroll-snap-align: start;
+        flex-shrink: 0;
+      }
+
+      /* 手機版：預留底部導覽列空間 */
+      body { padding-bottom: 72px; }
+      .mobile-tabbar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        z-index: 90;
+      }
+      .mobile-tabbar button {
+        background: none;
+        border: none;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .mobile-tabbar button.active { color: var(--brand-dark); }
+
       /* 手機版：第二排上下分開、不擁擠 */
       .sub-nav-row {
         flex-direction: column;
         align-items: stretch;
         gap: 10px;
       }
-      /* 主題膠囊改成單行左右滑動 */
-      .sub-nav-row .dim-nav {
-        width: 100%;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-      }
-      .sub-nav-row .dim-nav::-webkit-scrollbar { display: none; }
-      .sub-nav-row .dim-btn { flex-shrink: 0; }
-
+      
       /* 天氣列滿寬、微調內距 */
       .weather-bar {
         width: 100%;
@@ -251,7 +325,7 @@
         min-width: 110px;
       }
     }
-
+.mobile-tabbar { display: none; }
     /* 通用 Bento 白卡 */
     .bento-card {
       background: var(--card);
@@ -1903,5 +1977,11 @@
       if (typeof window.render === "function") window.render();
     });
   </script>
+  <nav class="mobile-tabbar" aria-label="手機版導覽">
+    <button type="button" class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})">首頁</button>
+    <button type="button" onclick="document.querySelector('.col-left').scrollIntoView({behavior:'smooth'})">找行程</button>
+    <button type="button" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">精選清單</button>
+    <button type="button" onclick="document.getElementById('googleAuthBtn').click()">會員</button>
+  </nav>
 </body>
 </html>
