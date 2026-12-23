@@ -49,15 +49,15 @@
       justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
+      margin-bottom: 12px;
     }
-   .brand-group {
+    .brand-group {
       display: flex;
       align-items: center;
       gap: 16px;
       cursor: pointer;
     }
-     .brand-logo {
+    .brand-logo {
       mix-blend-mode: multiply;
       width: 66px;
       height: 66px;
@@ -83,7 +83,7 @@
       color: var(--muted);
     }
 
-    /* 四維主題膠囊切換（參考圖上方黑底膠囊） */
+    /* 四維主題膠囊切換 */
     .dim-nav {
       display: flex;
       align-items: center;
@@ -93,6 +93,8 @@
       border-radius: var(--radius-pill);
       border: 1px solid var(--border);
       flex-wrap: wrap;
+      margin-bottom: 18px;
+      width: fit-content;
     }
     .dim-btn {
       background: transparent;
@@ -193,7 +195,7 @@
       padding: 20px;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
     }
-    
+
     .bento-card + .bento-card { margin-top: 16px; }
     .col-right .bento-card + .bento-card { margin-top: 16px; }
     @media (max-width: 1120px) and (min-width: 821px) {
@@ -321,12 +323,12 @@
       margin-top: 6px;
     }
 
-    /* 中欄：焦點主卡（仿羅馬競技場中欄） */
+    /* 中欄：焦點主卡 */
     .hero-card {
       padding: 0;
       overflow: hidden;
     }
-   .hero-banner {
+    .hero-banner {
       background:
         radial-gradient(circle at 80% 20%, rgba(251, 146, 60, 0.18), transparent 45%),
         radial-gradient(circle at 20% 0%, rgba(253, 186, 116, 0.14), transparent 50%),
@@ -410,7 +412,7 @@
       flex-shrink: 0;
     }
 
-    /* 示意人潮長條圖（仿 Popular times） */
+    /* 示意人潮長條圖 */
     .bar-chart-title {
       font-size: 12.5px;
       font-weight: 700;
@@ -576,7 +578,7 @@
       text-decoration: none;
     }
 
-    /* 右欄：圓環預算圖（仿 Budget Details） */
+    /* 右欄：圓環預算圖 */
     .donut-wrap {
       display: flex;
       align-items: center;
@@ -642,7 +644,7 @@
       color: var(--brand-dark);
     }
 
-    /* 時間軸清單（仿 Day 1. Colosseum） */
+    /* 時間軸清單 */
     .timeline { display: flex; flex-direction: column; gap: 10px; }
     .tl-item {
       display: grid;
@@ -759,7 +761,8 @@
       color: var(--muted);
       font-size: 13.5px;
     }
-/* Google 會員登入膠囊按鈕 */
+
+    /* Google 會員登入膠囊按鈕 */
     .auth-pill {
       display: inline-flex;
       align-items: center;
@@ -790,12 +793,11 @@
       border-radius: 50%;
       object-fit: cover;
     }
-
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- 頂部膠囊導覽列 -->
+    <!-- 第一排：品牌 Logo（左） + 搜尋與會員工具（右） -->
     <header>
       <div class="brand-group" id="homeBtn">
         <img src="./logo.png" alt="去哪玩 Logo" class="brand-logo" onerror="this.style.display='none'" />
@@ -805,14 +807,6 @@
         </div>
       </div>
 
-      <nav class="dim-nav" id="themeNav">
-        <button class="dim-btn active" data-id="all">全部方案</button>
-        <button class="dim-btn" data-id="city-walk">內容・慢走</button>
-        <button class="dim-btn" data-id="old-street">內容・老街</button>
-        <button class="dim-btn" data-id="rainy-indoor">雨天・室內</button>
-        <button class="dim-btn" data-id="riverside">地點・山海</button>
-      </nav>
-
       <div class="top-tools">
         <input type="text" class="search-input" id="searchBox" placeholder="搜尋基隆・臺南景點..." />
         <button class="icon-pill" data-tab="source">資料來源</button>
@@ -820,6 +814,15 @@
         <button id="googleAuthBtn" class="auth-pill" type="button">登入 / 註冊</button>
       </div>
     </header>
+
+    <!-- 第二排：主題分類膠囊（獨立一列） -->
+    <nav class="dim-nav" id="themeNav">
+      <button class="dim-btn active" data-id="all">全部方案</button>
+      <button class="dim-btn" data-id="city-walk">內容・慢走</button>
+      <button class="dim-btn" data-id="old-street">內容・老街</button>
+      <button class="dim-btn" data-id="rainy-indoor">雨天・室內</button>
+      <button class="dim-btn" data-id="riverside">地點・山海</button>
+    </nav>
 
     <div class="drawer" id="drawer">
       <div class="drawer-box">
@@ -1100,7 +1103,6 @@
           if (!r.ok) continue;
           const j = await r.json();
           const allStops = j.stops || (j.plans && j.plans[0] && j.plans[0].stops) || [];
-          // 依簡報與 PRD Demo 範圍：優先鎖定基隆與臺南；若 JSON 中無這兩城則保留原資料避免空白
           const filtered = allStops.filter(s => /基隆|臺南|台南/.test(`${s.city || ""} ${s.area || ""}`));
           state.stops = filtered.length ? filtered : allStops;
           state.sourceMode = j.source_mode || "TDX";
@@ -1362,57 +1364,58 @@
 
     init();
   </script>
+
   <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import {
-    getAuth,
-    GoogleAuthProvider,
-    signInWithPopup,
-    signOut,
-    onAuthStateChanged
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyBpuSWD8JtmXqgD9DfdrZl0DMBL1SccWrA",
-    authDomain: "where-to-go-mvp.firebaseapp.com",
-    projectId: "where-to-go-mvp",
-    storageBucket: "where-to-go-mvp.firebasestorage.app",
-    messagingSenderId: "298906721044",
-    appId: "1:298906721044:web:ab9cc7b7f9a469e52bc001"
-  };
+    const firebaseConfig = {
+      apiKey: "AIzaSyBpuSWD8JtmXqgD9DfdrZl0DMBL1SccWrA",
+      authDomain: "where-to-go-mvp.firebaseapp.com",
+      projectId: "where-to-go-mvp",
+      storageBucket: "where-to-go-mvp.firebasestorage.app",
+      messagingSenderId: "298906721044",
+      appId: "1:298906721044:web:ab9cc7b7f9a469e52bc001"
+    };
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const provider = new GoogleAuthProvider();
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
 
-  // 監聽登入狀態，供其他功能判斷是否為會員
-  window.currentUser = null;
+    // 監聽登入狀態，供其他功能判斷是否為會員
+    window.currentUser = null;
 
-  onAuthStateChanged(auth, (user) => {
-    window.currentUser = user;
-    const authBtn = document.getElementById("googleAuthBtn");
-    if (!authBtn) return;
+    onAuthStateChanged(auth, (user) => {
+      window.currentUser = user;
+      const authBtn = document.getElementById("googleAuthBtn");
+      if (!authBtn) return;
 
-    if (user) {
-      const name = user.displayName || "會員";
-      const avatar = user.photoURL
-        ? `<img src="${user.photoURL}" alt="" class="auth-avatar" referrerpolicy="no-referrer">`
-        : "";
-      authBtn.classList.add("is-member");
-      authBtn.innerHTML = `${avatar}<span>${name}（登出）</span>`;
-      authBtn.onclick = () => signOut(auth);
-      document.body.dataset.auth = "member";
-    } else {
-      authBtn.classList.remove("is-member");
-      authBtn.textContent = "登入 / 註冊";
-      authBtn.onclick = () =>
-        signInWithPopup(auth, provider).catch((err) => {
-          console.error("Google 登入失敗：", err);
-          alert("登入失敗：" + err.message);
-        });
-      document.body.dataset.auth = "guest";
-    }
-  });
-</script>
+      if (user) {
+        const name = user.displayName || "會員";
+        const avatar = user.photoURL
+          ? `<img src="${user.photoURL}" alt="" class="auth-avatar" referrerpolicy="no-referrer">`
+          : "";
+        authBtn.classList.add("is-member");
+        authBtn.innerHTML = `${avatar}<span>${name}（登出）</span>`;
+        authBtn.onclick = () => signOut(auth);
+        document.body.dataset.auth = "member";
+      } else {
+        authBtn.classList.remove("is-member");
+        authBtn.textContent = "登入 / 註冊";
+        authBtn.onclick = () =>
+          signInWithPopup(auth, provider).catch((err) => {
+            console.error("Google 登入失敗：", err);
+            alert("登入失敗：" + err.message);
+          });
+        document.body.dataset.auth = "guest";
+      }
+    });
+  </script>
 </body>
 </html>
