@@ -220,7 +220,36 @@
       .app-shell { padding: 14px; border-radius: 22px; }
       .bento-grid { grid-template-columns: 1fr; }
       .col-right { grid-template-columns: 1fr; }
-      .search-input { width: 100%; }
+      .search-wrap, .search-wrap .search-input { width: 100%; }
+
+      /* 手機版：第二排上下分開、不擁擠 */
+      .sub-nav-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      /* 主題膠囊改成單行左右滑動 */
+      .sub-nav-row .dim-nav {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .sub-nav-row .dim-nav::-webkit-scrollbar { display: none; }
+      .sub-nav-row .dim-btn { flex-shrink: 0; }
+
+      /* 天氣列滿寬、微調內距 */
+      .weather-bar {
+        width: 100%;
+        justify-content: space-between;
+        border-radius: 18px;
+        padding: 8px 12px;
+      }
+      .weather-bar-select {
+        flex: 1;
+        min-width: 110px;
+      }
     }
 
     /* 通用 Bento 白卡 */
@@ -1076,40 +1105,6 @@
 
       <!-- 右欄：預算圓環 + 站數切換 + 時間軸 -->
     <aside class="col-right">
-        <div class="bento-card">
-          <div class="card-head" style="margin-bottom: 10px;">
-            <h3>即時天氣參考</h3>
-            <span class="circle-icon" id="weatherIcon">☁</span>
-          </div>
-          <div class="weather-top">
-            <select id="weatherCity" class="weather-select" aria-label="選擇天氣縣市">
-              <option value="臺北市" selected>臺北市（預設）</option>
-              <option value="基隆市">基隆市</option>
-              <option value="新北市">新北市</option>
-              <option value="桃園市">桃園市</option>
-              <option value="新竹市">新竹市</option>
-              <option value="臺中市">臺中市</option>
-              <option value="彰化縣">彰化縣</option>
-              <option value="南投縣">南投縣</option>
-              <option value="嘉義市">嘉義市</option>
-              <option value="臺南市">臺南市</option>
-              <option value="高雄市">高雄市</option>
-              <option value="屏東縣">屏東縣</option>
-              <option value="宜蘭縣">宜蘭縣</option>
-              <option value="花蓮縣">花蓮縣</option>
-              <option value="臺東縣">臺東縣</option>
-            </select>
-            <button type="button" id="weatherLocateBtn" class="weather-loc-btn">定位</button>
-          </div>
-          <div class="weather-main">
-            <div class="weather-temp" id="weatherTemp">--°C</div>
-            <div class="weather-meta">
-              <strong id="weatherCityLabel">臺北市</strong>
-              <span id="weatherDetail">載入中...</span>
-            </div>
-          </div>
-          <div class="disclaimer-mini" id="weatherNote">資料來源：Open-Meteo（免金鑰公開 API）</div>
-        </div>
 
         <div class="bento-card">
           <div class="card-head">
@@ -1630,7 +1625,7 @@ const CITY_COORDS = {
       const iconEl = document.getElementById("weatherIcon");
       if (!tempEl) return;
 
-      cityEl.textContent = displayName;
+      if (cityEl) cityEl.textContent = displayName;
       detailEl.textContent = "更新中...";
       try {
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&hourly=precipitation_probability&forecast_days=1&timezone=Asia%2FTaipei`;
