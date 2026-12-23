@@ -1230,10 +1230,18 @@ if (isMember) {
         if (c === null) unknown += 1;
         else totalCost += c;
       });
-      document.getElementById("heroCost").textContent = `目前路線預估 NT$ ${totalCost.toLocaleString()}${unknown ? `（另 ${unknown} 站依現場）` : ""}`;
-      document.getElementById("totalCostText").textContent = `NT$ ${totalCost.toLocaleString()}`;
+      const allUnknown = list.length > 0 && unknown === list.length;
+      const costSummary = allUnknown
+        ? "依現場公告"
+        : `NT$ ${totalCost.toLocaleString()}`;
+      document.getElementById("heroCost").textContent = allUnknown
+        ? `目前路線票價依現場公告（共 ${list.length} 站）`
+        : `目前路線預估 ${costSummary}${unknown ? `（另 ${unknown} 站依現場）` : ""}`;
+      document.getElementById("totalCostText").textContent = costSummary;
       document.getElementById("countText").textContent = `符合 ${total} 筆，顯示 ${list.length} 站`;
-      document.getElementById("budgetNote").textContent = `已加總目前顯示的 ${list.length} 個站點預估基礎費用（TWD）${unknown ? `，其中 ${unknown} 站依現場公告` : ""}。實際收費以官方公告為準。`;
+      document.getElementById("budgetNote").textContent = allUnknown
+        ? `目前顯示的 ${list.length} 個站點票價皆未提供或依現場公告，不冒充為免費。實際收費請以官方為準。`
+        : `已加總目前顯示的 ${list.length} 個站點預估基礎費用（TWD）${unknown ? `，其中 ${unknown} 站依現場公告` : ""}。實際收費以官方公告為準。`;
 
       // 中欄卡片清單
       const grid = document.getElementById("grid");
