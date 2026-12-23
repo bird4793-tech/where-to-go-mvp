@@ -544,9 +544,9 @@
       gap: 12px;
       box-shadow: var(--shadow);
       transition: transform 0.18s ease, border-color 0.18s ease;
+      cursor: pointer;
     }
     .spot-card:hover { transform: translateY(-2px); border-color: #cbd5e1; }
-    .spot-card { cursor: pointer; }
     .spot-card.selected {
       border: 2px solid var(--brand);
       background: var(--brand-soft);
@@ -647,8 +647,8 @@
       font-weight: 600;
       text-decoration: none;
     }
-/* 天氣預報卡片 */
-   /* 第二排：主題膠囊 + 單行即時天氣列 */
+
+    /* 第二排：主題膠囊 + 單行即時天氣列 */
     .sub-nav-row {
       display: flex;
       align-items: center;
@@ -661,6 +661,7 @@
       margin-bottom: 0;
     }
     .weather-bar {
+      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -713,6 +714,103 @@
       font-family: inherit;
     }
     .weather-bar-loc:hover { border-color: var(--brand); color: var(--brand-dark); }
+    .weather-week-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .weather-week-btn:hover,
+    .weather-week-btn.active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand-dark);
+    }
+
+    /* 7 天天氣蓋板（浮層） */
+    .weather-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 310px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.14);
+      z-index: 60;
+      display: none;
+    }
+    .weather-popover.open {
+      display: block;
+    }
+    .wp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .wp-close {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      font-size: 11px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .wp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .wp-row {
+      display: grid;
+      grid-template-columns: 76px 28px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: var(--surface);
+      font-size: 12.5px;
+    }
+    .wp-row.today {
+      background: var(--brand-soft);
+      border: 1px solid #fed7aa;
+    }
+    .wp-day { font-weight: 700; color: var(--text); }
+    .wp-icon { font-size: 15px; text-align: center; }
+    .wp-desc { font-size: 11.5px; color: var(--muted); }
+    .wp-temp { font-weight: 700; color: var(--text); white-space: nowrap; }
+    .wp-foot {
+      margin-top: 10px;
+      font-size: 10.5px;
+      color: var(--muted);
+      text-align: right;
+    }
+    .wp-empty {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 12px 0;
+      text-align: center;
+    }
+    @media (max-width: 820px) {
+      .weather-popover {
+        left: 0;
+        right: 0;
+        width: 100%;
+      }
+    }
+
     /* 右欄：圓環預算圖 */
     .donut-wrap {
       display: flex;
@@ -943,7 +1041,7 @@
       </div>
 
       <div class="top-tools">
-       <div class="search-wrap">
+        <div class="search-wrap">
           <input type="text" class="search-input" id="searchBox" placeholder="搜尋" />
           <button type="button" class="search-clear" id="searchClear" aria-label="清除搜尋">✕</button>
         </div>
@@ -963,10 +1061,11 @@
         <button class="dim-btn" data-id="riverside">地點・山海</button>
       </nav>
 
-      <div class="weather-bar">
+      <div class="weather-bar" id="weatherBar">
         <span class="weather-bar-icon" id="weatherIcon">☁</span>
         <strong class="weather-bar-temp" id="weatherTemp">--°C</strong>
         <span class="weather-bar-detail" id="weatherDetail">載入中...</span>
+        <button type="button" id="weatherWeekBtn" class="weather-week-btn" aria-expanded="false">7 天 ▾</button>
         <select id="weatherCity" class="weather-bar-select" aria-label="選擇天氣縣市">
           <option value="臺北市" selected>臺北市（預設）</option>
           <option value="基隆市">基隆市</option>
@@ -985,6 +1084,18 @@
           <option value="臺東縣">臺東縣</option>
         </select>
         <button type="button" id="weatherLocateBtn" class="weather-bar-loc">定位</button>
+
+        <!-- 蓋板：未來 7 天預報下拉面板 -->
+        <div class="weather-popover" id="weatherPopover">
+          <div class="wp-head">
+            <strong id="wpTitle">臺北市 · 未來 7 天預報</strong>
+            <button type="button" id="wpClose" class="wp-close">✕</button>
+          </div>
+          <div class="wp-list" id="weather7List">
+            <div class="wp-empty">載入中...</div>
+          </div>
+          <div class="wp-foot">資料來源：Open-Meteo（免金鑰公開 API）</div>
+        </div>
       </div>
     </div>
 
@@ -1104,8 +1215,7 @@
       </section>
 
       <!-- 右欄：預算圓環 + 站數切換 + 時間軸 -->
-    <aside class="col-right">
-
+      <aside class="col-right">
         <div class="bento-card">
           <div class="card-head">
             <h3>預算明細概估</h3>
@@ -1369,19 +1479,19 @@
         ? (hero.description || hero.full_description || "").slice(0, 56) + "…"
         : "請放寬預算上限或特殊限制標籤。";
       const cityScopeCount = state.city === "ALL"
-  ? state.stops.length
-  : state.stops.filter(s => (s.city || (s.area || "").slice(0, 3)) === state.city).length;
-document.getElementById("metaBadge").textContent = state.city === "ALL"
-  ? `雙城共 ${cityScopeCount} 筆`
-  : `${state.city} ${cityScopeCount} 筆`;
-     const isMember = !!window.currentUser;
-const favBadgeEl = document.getElementById("favBadge");
-if (isMember) {
-  favBadgeEl.style.display = "";
-  favBadgeEl.textContent = `★ ${savedCount} 收藏`;
-} else {
-  favBadgeEl.style.display = "none";
-}
+        ? state.stops.length
+        : state.stops.filter(s => (s.city || (s.area || "").slice(0, 3)) === state.city).length;
+      document.getElementById("metaBadge").textContent = state.city === "ALL"
+        ? `雙城共 ${cityScopeCount} 筆`
+        : `${state.city} ${cityScopeCount} 筆`;
+      const isMember = !!window.currentUser;
+      const favBadgeEl = document.getElementById("favBadge");
+      if (isMember) {
+        favBadgeEl.style.display = "";
+        favBadgeEl.textContent = `★ ${savedCount} 收藏`;
+      } else {
+        favBadgeEl.style.display = "none";
+      }
       document.getElementById("heroUpdate").textContent = `最後更新：${state.generatedAt}`;
 
       const sum = state.factSummary;
@@ -1488,7 +1598,6 @@ if (isMember) {
           localStorage.setItem("wtg_favorites", JSON.stringify(state.favorites));
           render();
         };
-      
       });
       document.querySelectorAll("[data-select]").forEach(card => {
         card.onclick = (e) => {
@@ -1498,7 +1607,6 @@ if (isMember) {
           render();
         };
       });
-
       document.querySelectorAll("[data-k]").forEach(btn => {
         btn.onclick = () => {
           const k = btn.dataset.k;
@@ -1507,7 +1615,6 @@ if (isMember) {
           render();
         };
       });
-
       document.querySelectorAll("[data-detail]").forEach(el => {
         el.onclick = () => {
           const idx = Number(el.dataset.detail);
@@ -1547,7 +1654,16 @@ if (isMember) {
       };
     });
 
-    document.getElementById("citySelect").onchange = e => { state.city = e.target.value; state.offset = 0; render(); };
+    document.getElementById("citySelect").onchange = e => {
+      state.city = e.target.value;
+      state.offset = 0;
+      if (typeof CITY_COORDS !== "undefined" && CITY_COORDS[state.city]) {
+        const wSel = document.getElementById("weatherCity");
+        if (wSel) wSel.value = state.city;
+        loadWeather(...CITY_COORDS[state.city], state.city);
+      }
+      render();
+    };
     document.getElementById("budgetInput").oninput = e => { state.budget = e.target.value.trim(); state.offset = 0; render(); };
     document.getElementById("durationSelect").onchange = e => {
       state.duration = e.target.value;
@@ -1575,6 +1691,7 @@ if (isMember) {
     document.getElementById("resetBtn").onclick = () => {
       state.activeTheme = "all"; state.city = "ALL"; state.budget = ""; state.duration = "half"; state.limitTag = "ALL"; state.q = ""; state.offset = 0;
       document.getElementById("searchBox").value = "";
+      searchClearEl.classList.remove("show");
       document.getElementById("budgetInput").value = "";
       document.getElementById("citySelect").value = "ALL";
       document.getElementById("durationSelect").value = "half";
@@ -1590,7 +1707,8 @@ if (isMember) {
     document.getElementById("closeDrawer").onclick = () => { state.tab = null; renderDrawer(); };
     document.getElementById("mClose").onclick = () => document.getElementById("detailModal").classList.remove("open");
     document.getElementById("detailModal").onclick = e => { if (e.target.id === "detailModal") e.target.classList.remove("open"); };
-const CITY_COORDS = {
+
+    const CITY_COORDS = {
       "臺北市": [25.0330, 121.5654],
       "基隆市": [25.1276, 121.7392],
       "新北市": [25.0169, 121.4628],
@@ -1620,36 +1738,66 @@ const CITY_COORDS = {
 
     async function loadWeather(lat, lon, displayName) {
       const tempEl = document.getElementById("weatherTemp");
-      const cityEl = document.getElementById("weatherCityLabel");
       const detailEl = document.getElementById("weatherDetail");
       const iconEl = document.getElementById("weatherIcon");
+      const wpTitleEl = document.getElementById("wpTitle");
+      const listEl = document.getElementById("weather7List");
       if (!tempEl) return;
 
-      if (cityEl) cityEl.textContent = displayName;
       detailEl.textContent = "更新中...";
+      if (wpTitleEl) wpTitleEl.textContent = `${displayName} · 未來 7 天預報`;
+      if (listEl) listEl.innerHTML = `<div class="wp-empty">載入中...</div>`;
+
       try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&hourly=precipitation_probability&forecast_days=1&timezone=Asia%2FTaipei`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&hourly=precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7&timezone=Asia%2FTaipei`;
         const res = await fetch(url);
         if (!res.ok) throw new Error("API error");
         const data = await res.json();
+
+        // 單行膠囊即時天氣
         const temp = Math.round(data.current.temperature_2m);
         const w = weatherText(data.current.weather_code);
         const rainNow = data.hourly?.precipitation_probability?.[new Date().getHours()] ?? "--";
         tempEl.textContent = `${temp}°C`;
         iconEl.textContent = w.icon;
         detailEl.textContent = `${w.label} · 降雨機率 ${rainNow}%`;
+
+        // 未來 7 天預報清單
+        if (listEl && data.daily?.time) {
+          const weekDays = ["日", "一", "二", "三", "四", "五", "六"];
+          listEl.innerHTML = data.daily.time.map((dateStr, i) => {
+            const d = new Date(dateStr + "T00:00:00");
+            const dayLabel = i === 0 ? "今天" : i === 1 ? "明天" : `${dateStr.slice(5)} (${weekDays[d.getDay()]})`;
+            const dw = weatherText(data.daily.weather_code[i]);
+            const tMin = Math.round(data.daily.temperature_2m_min[i]);
+            const tMax = Math.round(data.daily.temperature_2m_max[i]);
+            const rain = data.daily.precipitation_probability_max?.[i] ?? "--";
+            return `
+              <div class="wp-row ${i === 0 ? "today" : ""}">
+                <span class="wp-day">${dayLabel}</span>
+                <span class="wp-icon">${dw.icon}</span>
+                <span class="wp-desc">${dw.label} · ${rain}%</span>
+                <span class="wp-temp">${tMin}° / ${tMax}°C</span>
+              </div>
+            `;
+          }).join("");
+        }
       } catch (e) {
         tempEl.textContent = "--°C";
         detailEl.textContent = "暫時無法取得天氣";
+        if (listEl) listEl.innerHTML = `<div class="wp-empty">暫時無法取得 7 天預報</div>`;
       }
     }
 
     function initWeather() {
       const sel = document.getElementById("weatherCity");
       const locBtn = document.getElementById("weatherLocateBtn");
+      const weekBtn = document.getElementById("weatherWeekBtn");
+      const popover = document.getElementById("weatherPopover");
+      const closeBtn = document.getElementById("wpClose");
+      const bar = document.getElementById("weatherBar");
       if (!sel || !locBtn) return;
 
-      // 預設載入臺北市
       const defaultCity = "臺北市";
       sel.value = defaultCity;
       loadWeather(...CITY_COORDS[defaultCity], defaultCity);
@@ -1658,6 +1806,23 @@ const CITY_COORDS = {
         const c = sel.value;
         if (CITY_COORDS[c]) loadWeather(...CITY_COORDS[c], c);
       };
+
+      // 開關 7 天預報蓋板
+      if (weekBtn && popover) {
+        const setOpen = (open) => {
+          popover.classList.toggle("open", open);
+          weekBtn.classList.toggle("active", open);
+          weekBtn.setAttribute("aria-expanded", String(open));
+        };
+        weekBtn.onclick = (e) => {
+          e.stopPropagation();
+          setOpen(!popover.classList.contains("open"));
+        };
+        if (closeBtn) closeBtn.onclick = () => setOpen(false);
+        document.addEventListener("click", (e) => {
+          if (bar && !bar.contains(e.target)) setOpen(false);
+        });
+      }
 
       locBtn.onclick = () => {
         if (!navigator.geolocation) {
@@ -1672,7 +1837,6 @@ const CITY_COORDS = {
             loadWeather(pos.coords.latitude, pos.coords.longitude, "目前位置");
           },
           () => {
-            // 若拒絕授權或定位失敗，退回預設臺北市
             locBtn.textContent = "定位";
             sel.value = defaultCity;
             loadWeather(...CITY_COORDS[defaultCity], `${defaultCity}（預設）`);
@@ -1681,6 +1845,7 @@ const CITY_COORDS = {
         );
       };
     }
+
     initWeather();
     init();
   </script>
@@ -1734,7 +1899,8 @@ const CITY_COORDS = {
             alert("登入失敗：" + err.message);
           });
         document.body.dataset.auth = "guest";
-      }if (typeof window.render === "function") window.render();
+      }
+      if (typeof window.render === "function") window.render();
     });
   </script>
 </body>
