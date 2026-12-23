@@ -1202,7 +1202,7 @@
       document.getElementById("heroSub").textContent = hero
         ? (hero.description || hero.full_description || "").slice(0, 56) + "…"
         : "請放寬預算上限或特殊限制標籤。";
-      document.getElementById("metaBadge").textContent = `${state.stops.length} 筆資料`;
+      document.getElementById("metaBadge").textContent = `雙城共 ${state.stops.length} 筆`;
       document.getElementById("favBadge").textContent = `★ ${savedCount} 收藏`;
       document.getElementById("heroUpdate").textContent = `最後更新：${state.generatedAt}`;
 
