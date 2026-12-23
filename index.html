@@ -917,7 +917,7 @@
 
             <div>
               <div class="bar-chart-title">
-                建議人潮時段參考 <span>（預估示意）</span>
+                推薦造訪時段 <span>（預估示意）</span>
               </div>
               <div class="bars">
                 <div class="bar-col"><div class="bar" style="height:35%"></div><small>9am</small></div>
@@ -1208,7 +1208,14 @@
 document.getElementById("metaBadge").textContent = state.city === "ALL"
   ? `雙城共 ${cityScopeCount} 筆`
   : `${state.city} ${cityScopeCount} 筆`;
-      document.getElementById("favBadge").textContent = `★ ${savedCount} 收藏`;
+     const isMember = !!window.currentUser;
+const favBadgeEl = document.getElementById("favBadge");
+if (isMember) {
+  favBadgeEl.style.display = "";
+  favBadgeEl.textContent = `★ ${savedCount} 收藏`;
+} else {
+  favBadgeEl.style.display = "none";
+}
       document.getElementById("heroUpdate").textContent = `最後更新：${state.generatedAt}`;
 
       const sum = state.factSummary;
@@ -1245,7 +1252,7 @@ document.getElementById("metaBadge").textContent = state.city === "ALL"
               <div>
                 <div class="spot-top">
                   <span class="spot-cat">${catName(s.category)}</span>
-                  <button class="fav-btn ${saved ? "saved" : ""}" data-fav="${key}">${saved ? "★ 已收藏" : "☆ 收藏"}</button>
+                  <button class="fav-btn ${isMember && saved ? "saved" : ""}" data-fav="${key}">${isMember ? (saved ? "★ 已收藏" : "☆ 收藏") : "🔒 登入收藏"}</button>
                 </div>
                 <h3 class="spot-name">${s.name}</h3>
                 <div class="spot-area">${s.area || s.city || cityLabel} · ${s.fee_info || "依現場公告"}</div>
@@ -1285,11 +1292,17 @@ document.getElementById("metaBadge").textContent = state.city === "ALL"
       // 綁定互動事件
       document.querySelectorAll("[data-fav]").forEach(btn => {
         btn.onclick = () => {
+          if (!window.currentUser) {
+            const loginBtn = document.getElementById("googleAuthBtn");
+            if (loginBtn) loginBtn.click();
+            return;
+          }
           const k = btn.dataset.fav;
           state.favorites[k] = !state.favorites[k];
           localStorage.setItem("wtg_favorites", JSON.stringify(state.favorites));
           render();
         };
+      
       });
       document.querySelectorAll("[data-k]").forEach(btn => {
         btn.onclick = () => {
@@ -1419,7 +1432,7 @@ document.getElementById("metaBadge").textContent = state.city === "ALL"
             alert("登入失敗：" + err.message);
           });
         document.body.dataset.auth = "guest";
-      }
+      }if (typeof window.render === "function") window.render();
     });
   </script>
 </body>
