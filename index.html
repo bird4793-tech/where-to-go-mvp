@@ -186,10 +186,11 @@
     /* 通用 Bento 白卡 */
     .bento-card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
+      border: 1px solid #f1f1f1;
+      border-radius: 28px;
       padding: 20px;
-      box-shadow: var(--shadow);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    }
     }
     .bento-card + .bento-card { margin-top: 16px; }
     .col-right .bento-card + .bento-card { margin-top: 16px; }
@@ -323,8 +324,11 @@
       padding: 0;
       overflow: hidden;
     }
-    .hero-banner {
-      background: linear-gradient(135deg, #f8f8f8 0%, #ffffff 100%);
+   .hero-banner {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(251, 146, 60, 0.18), transparent 45%),
+        radial-gradient(circle at 20% 0%, rgba(253, 186, 116, 0.14), transparent 50%),
+        linear-gradient(180deg, #fafafa 0%, #ffffff 100%);
       padding: 26px 24px 22px;
       position: relative;
       display: flex;
@@ -332,23 +336,24 @@
       align-items: flex-end;
       gap: 16px;
       min-height: 155px;
-      border-bottom: 1px solid var(--border);
+      border-radius: 28px;
+      border: 1px solid #f1f1f1;
     }
     .hero-tag {
       display: inline-block;
       background: #fff;
       color: var(--brand-dark);
       font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 600;
       padding: 4px 12px;
       border-radius: var(--radius-pill);
-      border: 1px solid #bfdbfe;
+      border: 1px solid #fed7aa;
       margin-bottom: 8px;
     }
     .hero-banner h1 {
       margin: 0 0 4px;
       font-size: 26px;
-      font-weight: 800;
+      font-weight: 600;
       color: var(--text);
     }
     .hero-banner p {
