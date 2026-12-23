@@ -18,6 +18,11 @@ CLASS_MAP = {
     "13": "湖泊潭池", "14": "步道登山", "15": "主題樂園", "16": "森林與自然景觀"
 }
 
+TARGET_CITIES = [
+    ("Keelung", "基隆市"),
+    ("Tainan", "臺南市"),
+]
+
 def load_env_file(path_str: str):
     p = Path(path_str)
     if not p.exists():
@@ -57,9 +62,9 @@ def clean_text(val) -> str:
     s = re.sub(r"<[^>]+>", " ", str(val))
     return re.sub(r"\s+", " ", s).strip()
 
-def extract_city_area(item: dict):
+def extract_city_area(item: dict, default_city: str):
     pa = item.get("PostalAddress") if isinstance(item.get("PostalAddress"), dict) else {}
-    city = clean_text(pa.get("City") or item.get("City"))
+    city = clean_text(pa.get("City") or item.get("City")) or default_city
     town = clean_text(pa.get("Town") or item.get("Town"))
     street = clean_text(pa.get("StreetAddress") or item.get("Address"))
 
@@ -75,7 +80,7 @@ def extract_city_area(item: dict):
     elif city:
         area = city
     else:
-        area = "台灣"
+        area = default_city
     return city, area
 
 def normalize_category(raw) -> str:
@@ -107,65 +112,63 @@ def main():
         load_env_file(env_candidate)
 
     token = get_tdx_token(os.getenv("TDX_CLIENT_ID", "").strip(), os.getenv("TDX_CLIENT_SECRET", "").strip())
-    attr_url = "https://tdx.transportdata.tw/api/tourism/service/odata/V2/Tourism/Attraction?%24top=120"
-    raw_items = fetch_json(attr_url, token)
-    if isinstance(raw_items, dict) and "value" in raw_items:
-        raw_items = raw_items["value"]
-
     now_iso = datetime.now(TZ_TW).isoformat(timespec="seconds")
     stops = []
+    seen = set()
 
-    for idx, item in enumerate(raw_items, start=1):
-        name = clean_text(item.get("AttractionName") or item.get("ScenicSpotName") or item.get("Name"))
-        if not name:
-            continue
+    for city_en, city_zh in TARGET_CITIES:
+        filter_q = urllib.parse.quote(f"PostalAddress/City eq '{city_zh}'")
+        url = f"https://tdx.transportdata.tw/api/tourism/service/odata/V2/Tourism/Attraction?%24filter={filter_q}&%24top=60"
+        raw_items = fetch_json(url, token)
+        if isinstance(raw_items, dict) and "value" in raw_items:
+            raw_items = raw_items["value"]
 
-        full_desc = clean_text(item.get("DescriptionDetail") or item.get("Description"))
-        short_desc = full_desc if len(full_desc) <= 95 else full_desc[:95].rstrip() + "…"
-        city, area = extract_city_area(item)
-        cat = normalize_category(item.get("Class1") or item.get("Class2") or item.get("Class"))
-        est_cost, budget_tier, fee_info = parse_fee(item.get("TicketInfo") or item.get("FeeInfo"), full_desc)
-        open_time = clean_text(item.get("OpenTime")) or "依現場及官方公告為準"
-        maps_url = f"https://www.google.com/maps/search/?api=1&query={urllib.parse.quote(f'{name} {area}')}"
+        count = 0
+        for item in raw_items:
+            name = clean_text(item.get("ScenicSpotName") or item.get("AttractionName") or item.get("Name"))
+            if not name or name in seen:
+                continue
+            seen.add(name)
 
-        stops.append({
-            "order": idx,
-            "name": name,
-            "city": city,
-            "category": cat,
-            "area": area,
-            "description": short_desc,
-            "full_description": full_desc,
-            "open_time": open_time,
-            "budget_tier": budget_tier,
-            "estimated_cost": est_cost,
-            "fee_info": fee_info,
-            "source": "TDX 政府開放資料 (API)",
-            "queried_at": now_iso,
-            "verified_by": "human_review_pending",
-            "google_maps_url": maps_url,
-        })
+            full_desc = clean_text(item.get("DescriptionDetail") or item.get("Description"))
+            short_desc = full_desc if len(full_desc) <= 95 else full_desc[:95].rstrip() + "…"
+            city, area = extract_city_area(item, city_zh)
+            cat = normalize_category(item.get("Class1") or item.get("Class2") or item.get("Class"))
+            est_cost, budget_tier, fee_info = parse_fee(item.get("TicketInfo") or item.get("FeeInfo"), full_desc)
+            open_time = clean_text(item.get("OpenTime")) or "依現場及官方公告為準"
+            maps_url = f"https://www.google.com/maps/search/?api=1&query={urllib.parse.quote(f'{name} {area}')}"
+
+            stops.append({
+                "order": len(stops) + 1,
+                "name": name,
+                "city": city,
+                "category": cat,
+                "area": area,
+                "description": short_desc,
+                "full_description": full_desc,
+                "open_time": open_time,
+                "budget_tier": budget_tier,
+                "estimated_cost": est_cost,
+                "fee_info": fee_info,
+                "source": "TDX 政府開放資料 (API)",
+                "queried_at": now_iso,
+                "verified_by": "human_review_pending",
+                "google_maps_url": maps_url,
+            })
+            count += 1
+        print(f"Fetched {count} spots for {city_zh} ({city_en})")
 
     Path("data").mkdir(parents=True, exist_ok=True)
     payload = {
         "project": "WHERE TO GO 去哪玩",
-        "source_mode": "TDX 政府開放資料 (API)",
+        "source_mode": "TDX 政府開放資料 (API) - 基隆市＆臺南市",
         "generated_at": now_iso,
         "stops": stops,
     }
     text = json.dumps(payload, ensure_ascii=False, indent=2)
     Path("data/tdx_stops.json").write_text(text, encoding="utf-8")
     Path("data/draft_plans.json").write_text(text, encoding="utf-8")
-
-    # 將 index.html 的首頁卡片改回精簡摘要 s.description（詳情彈窗維持 full_description）
-    idx_path = Path("index.html")
-    html = idx_path.read_text(encoding="utf-8")
-    html = html.replace(
-        '<p class="spot-desc">${(s.full_description || s.description) || "交通部觀光署公開景點資料。"}</p>',
-        '<p class="spot-desc">${s.description || s.full_description || "交通部觀光署公開景點資料。"}</p>'
-    )
-    idx_path.write_text(html, encoding="utf-8")
-    print("Done! UTF-8 fixed & homepage card restored to summary.")
+    print(f"Done! Total {len(stops)} spots saved to data/tdx_stops.json and data/draft_plans.json.")
 
 if __name__ == "__main__":
     main()
