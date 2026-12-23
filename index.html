@@ -618,7 +618,63 @@
       font-weight: 600;
       text-decoration: none;
     }
-
+/* 天氣預報卡片 */
+    .weather-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .weather-select {
+      flex: 1;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+    }
+    .weather-select:focus { border-color: var(--brand); }
+    .weather-loc-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .weather-loc-btn:hover { border-color: var(--brand); color: var(--brand-dark); }
+    .weather-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .weather-temp {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+    .weather-meta {
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .weather-meta strong {
+      display: block;
+      color: var(--text);
+      font-size: 13px;
+    }
     /* 右欄：圓環預算圖 */
     .donut-wrap {
       display: flex;
@@ -850,7 +906,7 @@
 
       <div class="top-tools">
        <div class="search-wrap">
-          <input type="text" class="search-input" id="searchBox" placeholder="搜尋基隆・臺南景點..." />
+          <input type="text" class="search-input" id="searchBox" placeholder="搜尋" />
           <button type="button" class="search-clear" id="searchClear" aria-label="清除搜尋">✕</button>
         </div>
         <button class="icon-pill" data-tab="source">資料來源</button>
@@ -984,7 +1040,42 @@
       </section>
 
       <!-- 右欄：預算圓環 + 站數切換 + 時間軸 -->
-      <aside class="col-right">
+    <aside class="col-right">
+        <div class="bento-card">
+          <div class="card-head" style="margin-bottom: 10px;">
+            <h3>即時天氣參考</h3>
+            <span class="circle-icon" id="weatherIcon">☁</span>
+          </div>
+          <div class="weather-top">
+            <select id="weatherCity" class="weather-select" aria-label="選擇天氣縣市">
+              <option value="臺北市" selected>臺北市（預設）</option>
+              <option value="基隆市">基隆市</option>
+              <option value="新北市">新北市</option>
+              <option value="桃園市">桃園市</option>
+              <option value="新竹市">新竹市</option>
+              <option value="臺中市">臺中市</option>
+              <option value="彰化縣">彰化縣</option>
+              <option value="南投縣">南投縣</option>
+              <option value="嘉義市">嘉義市</option>
+              <option value="臺南市">臺南市</option>
+              <option value="高雄市">高雄市</option>
+              <option value="屏東縣">屏東縣</option>
+              <option value="宜蘭縣">宜蘭縣</option>
+              <option value="花蓮縣">花蓮縣</option>
+              <option value="臺東縣">臺東縣</option>
+            </select>
+            <button type="button" id="weatherLocateBtn" class="weather-loc-btn">定位</button>
+          </div>
+          <div class="weather-main">
+            <div class="weather-temp" id="weatherTemp">--°C</div>
+            <div class="weather-meta">
+              <strong id="weatherCityLabel">臺北市</strong>
+              <span id="weatherDetail">載入中...</span>
+            </div>
+          </div>
+          <div class="disclaimer-mini" id="weatherNote">資料來源：Open-Meteo（免金鑰公開 API）</div>
+        </div>
+
         <div class="bento-card">
           <div class="card-head">
             <h3>預算明細概估</h3>
@@ -1469,7 +1560,98 @@ if (isMember) {
     document.getElementById("closeDrawer").onclick = () => { state.tab = null; renderDrawer(); };
     document.getElementById("mClose").onclick = () => document.getElementById("detailModal").classList.remove("open");
     document.getElementById("detailModal").onclick = e => { if (e.target.id === "detailModal") e.target.classList.remove("open"); };
+const CITY_COORDS = {
+      "臺北市": [25.0330, 121.5654],
+      "基隆市": [25.1276, 121.7392],
+      "新北市": [25.0169, 121.4628],
+      "桃園市": [24.9936, 121.3010],
+      "新竹市": [24.8138, 120.9675],
+      "臺中市": [24.1477, 120.6736],
+      "彰化縣": [24.0518, 120.5161],
+      "南投縣": [23.9609, 120.9719],
+      "嘉義市": [23.4801, 120.4491],
+      "臺南市": [22.9999, 120.2269],
+      "高雄市": [22.6273, 120.3014],
+      "屏東縣": [22.6713, 120.4881],
+      "宜蘭縣": [24.7570, 121.7530],
+      "花蓮縣": [23.9872, 121.6016],
+      "臺東縣": [22.7583, 121.1444]
+    };
 
+    function weatherText(code) {
+      if (code === 0) return { label: "晴朗", icon: "☀" };
+      if (code <= 3) return { label: "多雲", icon: "⛅" };
+      if (code <= 48) return { label: "有霧", icon: "🌫" };
+      if (code <= 67) return { label: "有雨", icon: "🌧" };
+      if (code <= 82) return { label: "陣雨", icon: "🌦" };
+      if (code >= 95) return { label: "雷雨", icon: "⛈" };
+      return { label: "陰天", icon: "☁" };
+    }
+
+    async function loadWeather(lat, lon, displayName) {
+      const tempEl = document.getElementById("weatherTemp");
+      const cityEl = document.getElementById("weatherCityLabel");
+      const detailEl = document.getElementById("weatherDetail");
+      const iconEl = document.getElementById("weatherIcon");
+      if (!tempEl) return;
+
+      cityEl.textContent = displayName;
+      detailEl.textContent = "更新中...";
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&hourly=precipitation_probability&forecast_days=1&timezone=Asia%2FTaipei`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("API error");
+        const data = await res.json();
+        const temp = Math.round(data.current.temperature_2m);
+        const w = weatherText(data.current.weather_code);
+        const rainNow = data.hourly?.precipitation_probability?.[new Date().getHours()] ?? "--";
+        tempEl.textContent = `${temp}°C`;
+        iconEl.textContent = w.icon;
+        detailEl.textContent = `${w.label} · 降雨機率 ${rainNow}%`;
+      } catch (e) {
+        tempEl.textContent = "--°C";
+        detailEl.textContent = "暫時無法取得天氣";
+      }
+    }
+
+    function initWeather() {
+      const sel = document.getElementById("weatherCity");
+      const locBtn = document.getElementById("weatherLocateBtn");
+      if (!sel || !locBtn) return;
+
+      // 預設載入臺北市
+      const defaultCity = "臺北市";
+      sel.value = defaultCity;
+      loadWeather(...CITY_COORDS[defaultCity], defaultCity);
+
+      sel.onchange = () => {
+        const c = sel.value;
+        if (CITY_COORDS[c]) loadWeather(...CITY_COORDS[c], c);
+      };
+
+      locBtn.onclick = () => {
+        if (!navigator.geolocation) {
+          sel.value = defaultCity;
+          loadWeather(...CITY_COORDS[defaultCity], `${defaultCity}（不支援定位）`);
+          return;
+        }
+        locBtn.textContent = "定位中…";
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            locBtn.textContent = "定位";
+            loadWeather(pos.coords.latitude, pos.coords.longitude, "目前位置");
+          },
+          () => {
+            // 若拒絕授權或定位失敗，退回預設臺北市
+            locBtn.textContent = "定位";
+            sel.value = defaultCity;
+            loadWeather(...CITY_COORDS[defaultCity], `${defaultCity}（預設）`);
+          },
+          { timeout: 6000 }
+        );
+      };
+    }
+    initWeather();
     init();
   </script>
 
