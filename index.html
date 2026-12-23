@@ -130,7 +130,19 @@
       align-items: center;
     }
     .search-wrap .search-input {
-      padding-right: 34px;
+      height: 38px;
+      padding: 0 34px 0 16px;
+      border-radius: 9999px;
+      border: 1px solid #e4e4e7;
+      background: #ffffff;
+      font-size: 13px;
+      width: 190px;
+      font-family: inherit;
+      color: #111111;
+      outline: none;
+    }
+    .search-wrap .search-input:focus {
+      border-color: #fb923c;
     }
     .search-clear {
       position: absolute;
@@ -837,7 +849,7 @@
       </div>
 
       <div class="top-tools">
-        <div class="search-wrap">
+       <div class="search-wrap">
           <input type="text" class="search-input" id="searchBox" placeholder="搜尋基隆・臺南景點..." />
           <button type="button" class="search-clear" id="searchClear" aria-label="清除搜尋">✕</button>
         </div>
