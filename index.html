@@ -124,17 +124,37 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .search-input {
-      height: 38px;
-      padding: 0 16px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border);
-      background: var(--card);
-      font-size: 13px;
-      width: 190px;
-      font-family: inherit;
-      color: var(--text);
-      outline: none;
+    .search-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .search-wrap .search-input {
+      padding-right: 34px;
+    }
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: #e4e4e7;
+      color: #52525b;
+      font-size: 11px;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .search-clear:hover {
+      background: #d4d4d8;
+      color: #111111;
+    }
+    .search-clear.show {
+      display: inline-flex;
     }
     .search-input:focus { border-color: var(--brand); }
     .icon-pill {
@@ -817,7 +837,10 @@
       </div>
 
       <div class="top-tools">
-        <input type="search" class="search-input" id="searchBox" placeholder="搜尋基隆・臺南景點..." />
+        <div class="search-wrap">
+          <input type="text" class="search-input" id="searchBox" placeholder="搜尋基隆・臺南景點..." />
+          <button type="button" class="search-clear" id="searchClear" aria-label="清除搜尋">✕</button>
+        </div>
         <button class="icon-pill" data-tab="source">資料來源</button>
         <button class="icon-pill" data-tab="note">查核說明</button>
         <button id="googleAuthBtn" class="auth-pill" type="button">登入 / 註冊</button>
@@ -1399,7 +1422,22 @@ if (isMember) {
       state.offset = 0;
       render();
     };
-    document.getElementById("searchBox").oninput = e => { state.q = e.target.value.trim(); state.offset = 0; render(); };
+    const searchBoxEl = document.getElementById("searchBox");
+    const searchClearEl = document.getElementById("searchClear");
+    searchBoxEl.oninput = e => {
+      state.q = e.target.value.trim();
+      searchClearEl.classList.toggle("show", e.target.value.length > 0);
+      state.offset = 0;
+      render();
+    };
+    searchClearEl.onclick = () => {
+      searchBoxEl.value = "";
+      state.q = "";
+      searchClearEl.classList.remove("show");
+      state.offset = 0;
+      searchBoxEl.focus();
+      render();
+    };
     document.getElementById("nextBtn").onclick = () => { state.offset += 1; render(); };
     document.getElementById("resetBtn").onclick = () => {
       state.activeTheme = "all"; state.city = "ALL"; state.budget = ""; state.duration = "half"; state.limitTag = "ALL"; state.q = ""; state.offset = 0;
