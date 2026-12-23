@@ -619,17 +619,48 @@
       text-decoration: none;
     }
 /* 天氣預報卡片 */
-    .weather-top {
+   /* 第二排：主題膠囊 + 單行即時天氣列 */
+    .sub-nav-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 12px;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
     }
-    .weather-select {
-      flex: 1;
-      height: 32px;
+    .sub-nav-row .dim-nav {
+      margin-bottom: 0;
+    }
+    .weather-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 5px 10px 5px 14px;
+      font-size: 13px;
+      box-shadow: var(--shadow);
+      flex-wrap: wrap;
+    }
+    .weather-bar-icon {
+      font-size: 15px;
+      line-height: 1;
+    }
+    .weather-bar-temp {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .weather-bar-detail {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .weather-bar-select {
+      height: 30px;
       padding: 0 10px;
-      border-radius: 9999px;
+      border-radius: var(--radius-pill);
       border: 1px solid var(--border);
       background: var(--surface);
       font-size: 12px;
@@ -638,11 +669,11 @@
       font-family: inherit;
       outline: none;
     }
-    .weather-select:focus { border-color: var(--brand); }
-    .weather-loc-btn {
-      height: 32px;
-      padding: 0 10px;
-      border-radius: 9999px;
+    .weather-bar-select:focus { border-color: var(--brand); }
+    .weather-bar-loc {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
       border: 1px solid var(--border);
       background: var(--card);
       font-size: 12px;
@@ -652,29 +683,7 @@
       white-space: nowrap;
       font-family: inherit;
     }
-    .weather-loc-btn:hover { border-color: var(--brand); color: var(--brand-dark); }
-    .weather-main {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .weather-temp {
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      line-height: 1.1;
-    }
-    .weather-meta {
-      text-align: right;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .weather-meta strong {
-      display: block;
-      color: var(--text);
-      font-size: 13px;
-    }
+    .weather-bar-loc:hover { border-color: var(--brand); color: var(--brand-dark); }
     /* 右欄：圓環預算圖 */
     .donut-wrap {
       display: flex;
@@ -915,14 +924,40 @@
       </div>
     </header>
 
-    <!-- 第二排：主題分類膠囊（獨立一列） -->
-    <nav class="dim-nav" id="themeNav">
-      <button class="dim-btn active" data-id="all">全部方案</button>
-      <button class="dim-btn" data-id="city-walk">內容・慢走</button>
-      <button class="dim-btn" data-id="old-street">內容・老街</button>
-      <button class="dim-btn" data-id="rainy-indoor">雨天・室內</button>
-      <button class="dim-btn" data-id="riverside">地點・山海</button>
-    </nav>
+    <!-- 第二排：主題分類膠囊（左） + 單行即時天氣列（右） -->
+    <div class="sub-nav-row">
+      <nav class="dim-nav" id="themeNav">
+        <button class="dim-btn active" data-id="all">全部方案</button>
+        <button class="dim-btn" data-id="city-walk">內容・慢走</button>
+        <button class="dim-btn" data-id="old-street">內容・老街</button>
+        <button class="dim-btn" data-id="rainy-indoor">雨天・室內</button>
+        <button class="dim-btn" data-id="riverside">地點・山海</button>
+      </nav>
+
+      <div class="weather-bar">
+        <span class="weather-bar-icon" id="weatherIcon">☁</span>
+        <strong class="weather-bar-temp" id="weatherTemp">--°C</strong>
+        <span class="weather-bar-detail" id="weatherDetail">載入中...</span>
+        <select id="weatherCity" class="weather-bar-select" aria-label="選擇天氣縣市">
+          <option value="臺北市" selected>臺北市（預設）</option>
+          <option value="基隆市">基隆市</option>
+          <option value="新北市">新北市</option>
+          <option value="桃園市">桃園市</option>
+          <option value="新竹市">新竹市</option>
+          <option value="臺中市">臺中市</option>
+          <option value="彰化縣">彰化縣</option>
+          <option value="南投縣">南投縣</option>
+          <option value="嘉義市">嘉義市</option>
+          <option value="臺南市">臺南市</option>
+          <option value="高雄市">高雄市</option>
+          <option value="屏東縣">屏東縣</option>
+          <option value="宜蘭縣">宜蘭縣</option>
+          <option value="花蓮縣">花蓮縣</option>
+          <option value="臺東縣">臺東縣</option>
+        </select>
+        <button type="button" id="weatherLocateBtn" class="weather-bar-loc">定位</button>
+      </div>
+    </div>
 
     <div class="drawer" id="drawer">
       <div class="drawer-box">
