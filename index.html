@@ -759,6 +759,38 @@
       color: var(--muted);
       font-size: 13.5px;
     }
+/* Google 會員登入膠囊按鈕 */
+    .auth-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid #e5e5e5;
+      background: #ffffff;
+      color: #1a1a1a;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .auth-pill:hover {
+      background: #f5f5f5;
+      border-color: #d4d4d4;
+    }
+    .auth-pill.is-member {
+      background: #1a1a1a;
+      color: #ffffff;
+      border-color: #1a1a1a;
+    }
+    .auth-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
   </style>
 </head>
 <body>
@@ -785,6 +817,7 @@
         <input type="text" class="search-input" id="searchBox" placeholder="搜尋基隆・臺南景點..." />
         <button class="icon-pill" data-tab="source">資料來源</button>
         <button class="icon-pill" data-tab="note">查核說明</button>
+        <button id="googleAuthBtn" class="auth-pill" type="button">登入 / 註冊</button>
       </div>
     </header>
 
@@ -1329,5 +1362,57 @@
 
     init();
   </script>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBpuSWD8JtmXqgD9DfdrZl0DMBL1SccWrA",
+    authDomain: "where-to-go-mvp.firebaseapp.com",
+    projectId: "where-to-go-mvp",
+    storageBucket: "where-to-go-mvp.firebasestorage.app",
+    messagingSenderId: "298906721044",
+    appId: "1:298906721044:web:ab9cc7b7f9a469e52bc001"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+
+  // 監聽登入狀態，供其他功能判斷是否為會員
+  window.currentUser = null;
+
+  onAuthStateChanged(auth, (user) => {
+    window.currentUser = user;
+    const authBtn = document.getElementById("googleAuthBtn");
+    if (!authBtn) return;
+
+    if (user) {
+      const name = user.displayName || "會員";
+      const avatar = user.photoURL
+        ? `<img src="${user.photoURL}" alt="" class="auth-avatar" referrerpolicy="no-referrer">`
+        : "";
+      authBtn.classList.add("is-member");
+      authBtn.innerHTML = `${avatar}<span>${name}（登出）</span>`;
+      authBtn.onclick = () => signOut(auth);
+      document.body.dataset.auth = "member";
+    } else {
+      authBtn.classList.remove("is-member");
+      authBtn.textContent = "登入 / 註冊";
+      authBtn.onclick = () =>
+        signInWithPopup(auth, provider).catch((err) => {
+          console.error("Google 登入失敗：", err);
+          alert("登入失敗：" + err.message);
+        });
+      document.body.dataset.auth = "guest";
+    }
+  });
+</script>
 </body>
 </html>
