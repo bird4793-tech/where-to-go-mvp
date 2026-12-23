@@ -1202,7 +1202,12 @@
       document.getElementById("heroSub").textContent = hero
         ? (hero.description || hero.full_description || "").slice(0, 56) + "…"
         : "請放寬預算上限或特殊限制標籤。";
-      document.getElementById("metaBadge").textContent = `雙城共 ${state.stops.length} 筆`;
+      const cityScopeCount = state.city === "ALL"
+  ? state.stops.length
+  : state.stops.filter(s => (s.city || (s.area || "").slice(0, 3)) === state.city).length;
+document.getElementById("metaBadge").textContent = state.city === "ALL"
+  ? `雙城共 ${cityScopeCount} 筆`
+  : `${state.city} ${cityScopeCount} 筆`;
       document.getElementById("favBadge").textContent = `★ ${savedCount} 收藏`;
       document.getElementById("heroUpdate").textContent = `最後更新：${state.generatedAt}`;
 
