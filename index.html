@@ -325,7 +325,8 @@
         min-width: 110px;
       }
     }
-.mobile-tabbar { display: none; }
+    .mobile-tabbar { display: none; }
+
     /* 通用 Bento 白卡 */
     .bento-card {
       background: var(--card);
@@ -445,7 +446,7 @@
       font-weight: 600;
       cursor: pointer;
       font-family: inherit;
-      margin-top: 6px;
+      margin-top: 12px;
     }
     .btn-black:hover { opacity: 0.9; }
     .btn-ghost {
@@ -462,7 +463,7 @@
       margin-top: 6px;
     }
 
-    /* 中欄：焦點主卡 */
+    /* 中欄：焦點主卡（上圖下白卡） */
     .hero-card {
       padding: 0;
       overflow: hidden;
@@ -954,30 +955,6 @@
     .legend-item { display: flex; align-items: center; gap: 7px; }
     .swatch { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
-    /* Travel Plan 站數圓鈕 */
-    .day-pills {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .day-pill {
-      flex: 1;
-      height: 44px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .day-pill.active {
-      background: var(--brand-soft);
-      border: 2px solid var(--brand);
-      color: var(--brand-dark);
-    }
-
     /* 時間軸清單 */
     .timeline { display: flex; flex-direction: column; gap: 10px; }
     .tl-item {
@@ -1234,7 +1211,16 @@
               <label for="budgetInput">預算型上限（NT$）</label>
               <input type="number" id="budgetInput" min="0" step="50" placeholder="不限（例：0、300）" />
             </div>
-          
+            <div class="ctrl-item">
+              <label for="durationSelect">天數型／停留時間</label>
+              <select id="durationSelect">
+                <option value="2h">一日輕走（2 站）</option>
+                <option value="half" selected>二日小旅行（3 站）</option>
+                <option value="full">三日行程（5 站）</option>
+                <option value="ALL">全部列出</option>
+              </select>
+            </div>
+          </div>
 
           <button class="btn-black" id="nextBtn">換一組推薦方案</button>
           <button class="btn-ghost" id="resetBtn">重設篩選條件</button>
@@ -1307,7 +1293,7 @@
         <div class="spots-grid" id="grid"></div>
       </section>
 
-      <!-- 右欄：預算圓環 + 站數切換 + 時間軸 -->
+      <!-- 右欄：預算圓環 + 時間軸 -->
       <aside class="col-right">
         <div class="bento-card">
           <div class="card-head">
@@ -1329,18 +1315,6 @@
           </div>
           <div class="disclaimer-mini" id="budgetNote">
             費用皆為公開資料預估值（幣別：TWD），非即時報價；實際收費請以現場或官方公告為準。
-          </div>
-        </div>
-
-        <div class="bento-card">
-          <div class="card-head">
-            <h3>行程節奏</h3>
-            <span class="circle-icon">◷</span>
-          </div>
-          <div class="day-pills" id="durationPills">
-            <button class="day-pill" data-dur="2h">一日</button>
-            <button class="day-pill active" data-dur="half">二日</button>
-            <button class="day-pill" data-dur="full">三日</button>
           </div>
         </div>
 
@@ -1579,15 +1553,6 @@
           lm.style.display = "none";
         }
       }
-      if (lm) {
-        if (state.city === "臺南市" || state.city === "台南市") {
-          lm.src = "./tainan.jpg";
-          lm.style.display = "block";
-        } else {
-          lm.src = "./keelung.jpg";
-          lm.style.display = "block";
-        }
-      }
       document.getElementById("heroTitle").textContent = hero ? hero.name : "暫無符合條件的方案";
       document.getElementById("heroSub").textContent = hero
         ? (hero.description || hero.full_description || "").slice(0, 56) + "…"
@@ -1738,7 +1703,7 @@
       });
     }
 
-    // 控制項綁定
+    // 主題分類膠囊點擊事件
     document.querySelectorAll("#themeNav .dim-btn").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll("#themeNav .dim-btn").forEach(b => b.classList.remove("active"));
@@ -1748,20 +1713,19 @@
         render();
       };
     });
+
+    // 左欄天數下拉選單
+    document.getElementById("durationSelect").onchange = e => {
+      state.duration = e.target.value;
+      state.offset = 0;
+      render();
+    };
+
     document.querySelectorAll("#limitChips .chip-btn").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll("#limitChips .chip-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         state.limitTag = btn.dataset.limit;
-        state.offset = 0;
-        render();
-      };
-    });
-    document.querySelectorAll("#durationPills .day-pill").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll("#durationPills .day-pill").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.duration = btn.dataset.dur;
         state.offset = 0;
         render();
       };
@@ -1801,9 +1765,9 @@
       searchClearEl.classList.remove("show");
       document.getElementById("budgetInput").value = "";
       document.getElementById("citySelect").value = "ALL";
+      document.getElementById("durationSelect").value = "half";
       document.querySelectorAll("#themeNav .dim-btn").forEach(b => b.classList.toggle("active", b.dataset.id === "all"));
       document.querySelectorAll("#limitChips .chip-btn").forEach(b => b.classList.toggle("active", b.dataset.limit === "ALL"));
-      document.querySelectorAll("#durationPills .day-pill").forEach(b => b.classList.toggle("active", b.dataset.dur === "half"));
       render();
     };
     document.getElementById("homeBtn").onclick = () => document.getElementById("resetBtn").click();
@@ -1979,7 +1943,6 @@
     const auth = getAuth(app);
     const provider = new GoogleAuthProvider();
 
-    // 監聽登入狀態，供其他功能判斷是否為會員
     window.currentUser = null;
 
     onAuthStateChanged(auth, (user) => {
