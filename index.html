@@ -1955,15 +1955,58 @@
   </script>
 
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithRedirect,
-      getRedirectResult,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBpuSWD8JtmXqgD9DfdrZl0DMBL1SccWrA",
+  authDomain: "where-to-go-mvp.firebaseapp.com",
+  projectId: "where-to-go-mvp",
+  storageBucket: "where-to-go-mvp.firebasestorage.app",
+  messagingSenderId: "298906721044",
+  appId: "1:298906721044:web:ab9cc7b7f9a469e52bc001"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+
+window.currentUser = null;
+
+onAuthStateChanged(auth, (user) => {
+  window.currentUser = user;
+  const authBtn = document.getElementById("googleAuthBtn");
+  if (!authBtn) return;
+
+  if (user) {
+    const name = user.displayName || "會員";
+    const avatar = user.photoURL
+      ? `<img src="${user.photoURL}" alt="" class="auth-avatar" referrerpolicy="no-referrer">`
+      : "";
+    authBtn.classList.add("is-member");
+    authBtn.innerHTML = `${avatar}<span>${name}（登出）</span>`;
+    authBtn.onclick = () => signOut(auth);
+    document.body.dataset.auth = "member";
+  } else {
+    authBtn.classList.remove("is-member");
+    authBtn.textContent = "登入 / 註冊";
+    authBtn.onclick = () => {
+      signInWithPopup(auth, provider).catch((err) => {
+        console.error("Google 登入失敗：", err);
+        alert("登入失敗：" + err.message);
+      });
+    };
+    document.body.dataset.auth = "guest";
+  }
+  if (typeof window.render === "function") window.render();
+});
+</script>
 
     const firebaseConfig = {
       apiKey: "AIzaSyBpuSWD8JtmXqgD9DfdrZl0DMBL1SccWrA",
