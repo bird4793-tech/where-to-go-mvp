@@ -1904,6 +1904,15 @@
         navigator.geolocation.getCurrentPosition(
           (pos) => {
             locBtn.textContent = "已定位";
+            // 讓下拉選單同步顯示「目前位置」，避免還停在舊縣市
+        let curOpt = sel.querySelector('option[value="__CURRENT__"]');
+        if (!curOpt) {
+          curOpt = document.createElement("option");
+          curOpt.value = "__CURRENT__";
+          sel.prepend(curOpt);
+        }
+        curOpt.textContent = "📍 目前位置";
+        sel.value = "__CURRENT__";
             locBtn.disabled = false;
             loadWeather(pos.coords.latitude, pos.coords.longitude, "目前位置");
             // 定位成功後，順便把 7 天預報打開讓你看得到結果
@@ -1940,7 +1949,7 @@
           { timeout: 6000 }
         );
       };
-
+    window.render = render; 
     initWeather();
     init();
   </script>
