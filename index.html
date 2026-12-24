@@ -1234,16 +1234,7 @@
               <label for="budgetInput">預算型上限（NT$）</label>
               <input type="number" id="budgetInput" min="0" step="50" placeholder="不限（例：0、300）" />
             </div>
-            <div class="ctrl-item">
-              <label for="durationSelect">天數型／停留時間</label>
-              <select id="durationSelect">
-                <option value="2h">一日輕走（2 站）</option>
-                <option value="half" selected>二日小旅行（3 站）</option>
-                <option value="full">三日行程（5 站）</option>
-                <option value="ALL">全部列出</option>
-              </select>
-            </div>
-          </div>
+          
 
           <button class="btn-black" id="nextBtn">換一組推薦方案</button>
           <button class="btn-ghost" id="resetBtn">重設篩選條件</button>
@@ -1264,7 +1255,7 @@
       <section class="col-center">
         <div class="bento-card hero-card">
           <div class="hero-banner">
-            <img id="heroLandmark" class="hero-landmark" src="./keelung.jpg" alt="" onerror="this.style.display='none'" />
+            <img id="heroLandmark" class="hero-landmark" src="" alt="" style="display:none;" onerror="this.style.display='none'" />
             <div>
               <div class="hero-tag" id="heroTag">基隆・臺南｜主題式標準化方案</div>
               <h1 id="heroTitle">載入中...</h1>
@@ -1581,6 +1572,17 @@
         if (state.city === "臺南市" || state.city === "台南市") {
           lm.src = "./tainan.jpg";
           lm.style.display = "block";
+        } else if (state.city === "基隆市") {
+          lm.src = "./keelung.jpg";
+          lm.style.display = "block";
+        } else {
+          lm.style.display = "none";
+        }
+      }
+      if (lm) {
+        if (state.city === "臺南市" || state.city === "台南市") {
+          lm.src = "./tainan.jpg";
+          lm.style.display = "block";
         } else {
           lm.src = "./keelung.jpg";
           lm.style.display = "block";
@@ -1760,7 +1762,6 @@
         document.querySelectorAll("#durationPills .day-pill").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         state.duration = btn.dataset.dur;
-        document.getElementById("durationSelect").value = btn.dataset.dur;
         state.offset = 0;
         render();
       };
@@ -1777,12 +1778,6 @@
       render();
     };
     document.getElementById("budgetInput").oninput = e => { state.budget = e.target.value.trim(); state.offset = 0; render(); };
-    document.getElementById("durationSelect").onchange = e => {
-      state.duration = e.target.value;
-      document.querySelectorAll("#durationPills .day-pill").forEach(b => b.classList.toggle("active", b.dataset.dur === state.duration));
-      state.offset = 0;
-      render();
-    };
     const searchBoxEl = document.getElementById("searchBox");
     const searchClearEl = document.getElementById("searchClear");
     searchBoxEl.oninput = e => {
@@ -1806,7 +1801,6 @@
       searchClearEl.classList.remove("show");
       document.getElementById("budgetInput").value = "";
       document.getElementById("citySelect").value = "ALL";
-      document.getElementById("durationSelect").value = "half";
       document.querySelectorAll("#themeNav .dim-btn").forEach(b => b.classList.toggle("active", b.dataset.id === "all"));
       document.querySelectorAll("#limitChips .chip-btn").forEach(b => b.classList.toggle("active", b.dataset.limit === "ALL"));
       document.querySelectorAll("#durationPills .day-pill").forEach(b => b.classList.toggle("active", b.dataset.dur === "half"));
