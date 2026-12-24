@@ -1896,10 +1896,36 @@
 
       locBtn.onclick = () => {
         if (!navigator.geolocation) {
-          sel.value = defaultCity;
-          loadWeather(...CITY_COORDS[defaultCity], `${defaultCity}（不支援定位）`);
+          alert("您的瀏覽器不支援定位功能，請直接從左側下拉選單選擇縣市。");
           return;
         }
+        locBtn.textContent = "定位中…";
+        locBtn.disabled = true;
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            locBtn.textContent = "已定位";
+            locBtn.disabled = false;
+            loadWeather(pos.coords.latitude, pos.coords.longitude, "目前位置");
+            // 定位成功後，順便把 7 天預報打開讓你看得到結果
+            if (weekBtn && popover) {
+              popover.classList.add("open");
+              weekBtn.classList.add("active");
+            }
+          },
+          (err) => {
+            locBtn.textContent = "定位";
+            locBtn.disabled = false;
+            if (err.code === 1) {
+              alert("定位權限已被封鎖！請點網址列左側的「圖示」允許位置存取，或直接從下拉選單切換縣市。");
+            } else {
+              alert("暫時無法取得您的位置，請確認裝置有開啟定位服務。");
+            }
+            sel.value = defaultCity;
+            loadWeather(...CITY_COORDS[defaultCity], `${defaultCity}（預設）`);
+          },
+          { timeout: 8000, enableHighAccuracy: false }
+        );
+      };
         locBtn.textContent = "定位中…";
         navigator.geolocation.getCurrentPosition(
           (pos) => {
@@ -1920,12 +1946,13 @@
     init();
   </script>
 
-  <script type="module">
+<script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
       GoogleAuthProvider,
-      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -1945,6 +1972,12 @@
 
     window.currentUser = null;
 
+    // 處理從 Google 登入頁面跳轉回來後的結果
+    getRedirectResult(auth).catch((err) => {
+      console.error("Google 跳轉登入失敗：", err);
+      alert("登入失敗：" + err.message);
+    });
+
     onAuthStateChanged(auth, (user) => {
       window.currentUser = user;
       const authBtn = document.getElementById("googleAuthBtn");
@@ -1962,16 +1995,18 @@
       } else {
         authBtn.classList.remove("is-member");
         authBtn.textContent = "登入 / 註冊";
-        authBtn.onclick = () =>
-          signInWithPopup(auth, provider).catch((err) => {
-            console.error("Google 登入失敗：", err);
+        authBtn.onclick = () => {
+          signInWithRedirect(auth, provider).catch((err) => {
+            console.error("無法跳轉至 Google 登入：", err);
             alert("登入失敗：" + err.message);
           });
+        };
         document.body.dataset.auth = "guest";
       }
       if (typeof window.render === "function") window.render();
     });
-  </script>
+  </script>  
+
   <nav class="mobile-tabbar" aria-label="手機版導覽">
     <button type="button" class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})">首頁</button>
     <button type="button" onclick="document.querySelector('.col-left').scrollIntoView({behavior:'smooth'})">找行程</button>
