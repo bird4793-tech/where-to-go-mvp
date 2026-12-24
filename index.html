@@ -468,19 +468,46 @@
       overflow: hidden;
     }
     .hero-banner {
-      background:
-        radial-gradient(circle at 80% 20%, rgba(251, 146, 60, 0.18), transparent 45%),
-        radial-gradient(circle at 20% 0%, rgba(253, 186, 116, 0.14), transparent 50%),
-        linear-gradient(180deg, #fafafa 0%, #ffffff 100%);
+      background: linear-gradient(180deg, #fafafa 0%, #f4f4f5 100%);
       padding: 26px 24px 22px;
       position: relative;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       gap: 16px;
-      min-height: 155px;
+      min-height: 185px;
       border-radius: 28px;
       border: 1px solid #f1f1f1;
+      overflow: hidden;
+    }
+    .hero-landmark {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: right center;
+      pointer-events: none;
+      opacity: 0.9;
+      -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 38%, rgba(0,0,0,0.25) 68%, rgba(0,0,0,0) 92%);
+      mask-image: linear-gradient(to left, rgba(0,0,0,1) 38%, rgba(0,0,0,0.25) 68%, rgba(0,0,0,0) 92%);
+      z-index: 0;
+    }
+    .hero-banner > div,
+    .hero-stats {
+      position: relative;
+      z-index: 1;
+    }
+    .hero-banner h1,
+    .hero-banner p {
+      text-shadow: 0 1px 12px rgba(255, 255, 255, 0.95);
+    }
+    @media (max-width: 640px) {
+      .hero-landmark {
+        opacity: 0.4;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
     }
     .hero-tag {
       display: inline-block;
@@ -1237,6 +1264,7 @@
       <section class="col-center">
         <div class="bento-card hero-card">
           <div class="hero-banner">
+            <img id="heroLandmark" class="hero-landmark" src="./keelung.jpg" alt="" onerror="this.style.display='none'" />
             <div>
               <div class="hero-tag" id="heroTag">基隆・臺南｜主題式標準化方案</div>
               <h1 id="heroTitle">載入中...</h1>
@@ -1548,6 +1576,16 @@
       // 更新焦點卡
       const hero = list[0];
       document.getElementById("heroTag").textContent = `${cityLabel}｜${theme.label}`;
+      const lm = document.getElementById("heroLandmark");
+      if (lm) {
+        if (state.city === "臺南市" || state.city === "台南市") {
+          lm.src = "./tainan.jpg";
+          lm.style.display = "block";
+        } else {
+          lm.src = "./keelung.jpg";
+          lm.style.display = "block";
+        }
+      }
       document.getElementById("heroTitle").textContent = hero ? hero.name : "暫無符合條件的方案";
       document.getElementById("heroSub").textContent = hero
         ? (hero.description || hero.full_description || "").slice(0, 56) + "…"
