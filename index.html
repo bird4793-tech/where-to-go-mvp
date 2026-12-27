@@ -1932,13 +1932,30 @@
         if (!res.ok) throw new Error("API error");
         const data = await res.json();
 
-        // 單行膠囊即時天氣
+        // 單行膠囊即時天氣（晴天 / 多雲 / 陰天 / 雨傘提醒）
         const temp = Math.round(data.current.temperature_2m);
-        const w = weatherText(data.current.weather_code);
-        const rainNow = data.hourly?.precipitation_probability?.[new Date().getHours()] ?? "--";
+        const code = data.current.weather_code;
+        const rainNow = data.hourly?.precipitation_probability?.[new Date().getHours()];
+        const rainNum = typeof rainNow === "number" ? rainNow : null;
+        const isRainingCode = code >= 51;
+
         tempEl.textContent = `${temp}°C`;
-        iconEl.textContent = w.icon;
-        detailEl.textContent = `${w.label} · 降雨機率 ${rainNow}%`;
+        if (isRainingCode || (rainNum !== null && rainNum >= 60)) {
+          iconEl.textContent = "☔";
+          detailEl.textContent = `快帶傘！${rainNum !== null ? `降雨 ${rainNum}%` : "正在下雨"}`;
+        } else if (rainNum !== null && rainNum >= 30) {
+          iconEl.textContent = "☂️";
+          detailEl.textContent = `備把傘比較穩 · ${rainNum}%`;
+        } else if (code === 0) {
+          iconEl.textContent = "☀️";
+          detailEl.textContent = `適合出門走走${rainNum !== null ? ` · ${rainNum}%` : ""}`;
+        } else if (code <= 3) {
+          iconEl.textContent = "⛅";
+          detailEl.textContent = `微雲舒服，免帶傘${rainNum !== null ? ` · ${rainNum}%` : ""}`;
+        } else {
+          iconEl.textContent = "☁️";
+          detailEl.textContent = `陰陰的，適合散步${rainNum !== null ? ` · ${rainNum}%` : ""}`;
+        }
 
         // 未來 7 天預報清單
         if (listEl && data.daily?.time) {
@@ -1947,13 +1964,19 @@
             const d = new Date(dateStr + "T00:00:00");
             const dayLabel = i === 0 ? "今天" : i === 1 ? "明天" : `${dateStr.slice(5)} (${weekDays[d.getDay()]})`;
             const dw = weatherText(data.daily.weather_code[i]);
+            const dCode = data.daily.weather_code[i];
+            const rain = data.daily.precipitation_probability_max?.[i] ?? "--";
+            const dayIcon = (typeof rain === "number" && rain >= 60) ? "☔"
+              : (typeof rain === "number" && rain >= 30) ? "☂️"
+              : dCode === 0 ? "☀️"
+              : dCode <= 3 ? "⛅"
+              : "☁️";
             const tMin = Math.round(data.daily.temperature_2m_min[i]);
             const tMax = Math.round(data.daily.temperature_2m_max[i]);
-            const rain = data.daily.precipitation_probability_max?.[i] ?? "--";
             return `
               <div class="wp-row ${i === 0 ? "today" : ""}">
                 <span class="wp-day">${dayLabel}</span>
-                <span class="wp-icon">${dw.icon}</span>
+                <span class="wp-icon">${dayIcon}</span>
                 <span class="wp-desc">${dw.label} · ${rain}%</span>
                 <span class="wp-temp">${tMin}° / ${tMax}°C</span>
               </div>
