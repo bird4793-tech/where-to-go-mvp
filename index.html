@@ -1604,7 +1604,7 @@
       }
       document.getElementById("heroTitle").textContent = hero ? `${cityLabel}・${theme.label}` : "暫無符合條件的方案";
       document.getElementById("heroSub").textContent = hero
-        ? `精選 ${list.length} 個順遊站點，點下方卡片可單獨查看該站預算或加入收藏。`
+        ? "點下方卡片可單獨查看該站預算或加入收藏。"
         : "請放寬預算上限或特殊限制標籤。";
       const cityScopeCount = state.city === "ALL"
         ? state.stops.length
