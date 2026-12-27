@@ -1262,7 +1262,7 @@
       <!-- 左欄：條件與探索 -->
       <aside class="col-left">
         <div class="bento-card">
-          <div class="hello-badge">✦ 口袋旅行家 Demo</div>
+          <div class="hello-badge" id="seasonBadge">✦ 冬季暖心提案</div>
           <h2 class="hello-title">嗨！今天想<br>去哪裡走走？</h2>
           <p class="hello-sub">先從興趣、天數與預算開始，快速瀏覽已查核的基隆・臺南主題方案。</p>
 
@@ -2103,6 +2103,16 @@
     }
 
     window.render = render;
+    // 依目前月份自動切換季節氛圍標籤
+    const m = new Date().getMonth() + 1;
+    const seasonEl = document.getElementById("seasonBadge");
+    if (seasonEl) {
+      seasonEl.textContent =
+        m >= 3 && m <= 5 ? "✦ 春日漫遊提案" :
+        m >= 6 && m <= 8 ? "✦ 盛夏海風提案" :
+        m >= 9 && m <= 11 ? "✦ 秋日散步提案" :
+        "✦ 冬季暖心提案";
+    }
     initWeather();
     init();
   </script>
