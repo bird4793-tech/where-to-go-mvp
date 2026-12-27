@@ -539,13 +539,22 @@
       flex-shrink: 0;
     }
     .hero-pill {
-      .hero-pill-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .hero-pill-btn,
+    #favBadge {
       cursor: pointer;
       font-family: inherit;
       color: var(--text);
       transition: all 0.15s ease;
     }
-    .hero-pill-btn:hover {
+    .hero-pill-btn:hover,
+    #favBadge:hover {
       border-color: var(--brand);
       background: var(--brand-soft);
       color: var(--brand-dark);
@@ -575,14 +584,6 @@
       font-family: inherit;
     }
     .fav-remove-btn:hover { border-color: #fca5a5; background: #fef2f2; }
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-pill);
-      padding: 6px 14px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
     .hero-body {
       padding: 20px 24px;
       display: grid;
@@ -1286,7 +1287,6 @@
             <div class="hero-stats">
               <span class="hero-pill" id="metaBadge">0 筆資料</span>
               <button type="button" class="hero-pill hero-pill-btn" id="favBadge" title="點擊查看已收藏景點">★ 0 收藏</button>
-            </div>
           </div>
 
           <div class="hero-body">
