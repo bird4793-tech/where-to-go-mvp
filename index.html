@@ -539,6 +539,42 @@
       flex-shrink: 0;
     }
     .hero-pill {
+      .hero-pill-btn {
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .hero-pill-btn:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+    .fav-list { display: flex; flex-direction: column; gap: 10px; }
+    .fav-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .fav-item-info strong { display: block; font-size: 14px; color: var(--text); }
+    .fav-item-info span { font-size: 11.5px; color: var(--muted); }
+    .fav-item-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .fav-remove-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      font-size: 11.5px;
+      color: #dc2626;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .fav-remove-btn:hover { border-color: #fca5a5; background: #fef2f2; }
       background: #fff;
       border: 1px solid var(--border);
       border-radius: var(--radius-pill);
@@ -1249,7 +1285,7 @@
             </div>
             <div class="hero-stats">
               <span class="hero-pill" id="metaBadge">0 筆資料</span>
-              <span class="hero-pill" id="favBadge">★ 0 收藏</span>
+              <button type="button" class="hero-pill hero-pill-btn" id="favBadge" title="點擊查看已收藏景點">★ 0 收藏</button>
             </div>
           </div>
 
@@ -1328,7 +1364,19 @@
       </aside>
     </main>
   </div>
-
+<!-- 我的收藏彈窗 -->
+  <div class="modal-backdrop" id="favModal">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <div class="modal-kicker">會員專屬清單</div>
+          <h2 class="modal-title" id="favModalTitle">我的收藏（0）</h2>
+        </div>
+        <button class="modal-close" id="favClose">關閉 ✕</button>
+      </div>
+      <div class="fav-list" id="favList"></div>
+    </div>
+  </div>
   <!-- 方案詳情彈窗 -->
   <div class="modal-backdrop" id="detailModal">
     <div class="modal-box" role="dialog" aria-modal="true">
@@ -1776,6 +1824,66 @@
     });
     document.getElementById("closeDrawer").onclick = () => { state.tab = null; renderDrawer(); };
     document.getElementById("mClose").onclick = () => document.getElementById("detailModal").classList.remove("open");
+    function openFavModal() {
+      const savedKeys = Object.keys(state.favorites).filter(k => state.favorites[k]);
+      const items = [];
+      state.stops.forEach((s, idx) => {
+        const key = `${s.name}_${s.order || idx}`;
+        if (state.favorites[key]) items.push({ stop: s, key });
+      });
+
+      document.getElementById("favModalTitle").textContent = `我的收藏（${savedKeys.length}）`;
+      const listEl = document.getElementById("favList");
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="empty">尚未收藏景點，快去逛逛並點選「☆ 收藏」吧！</div>`;
+      } else {
+        listEl.innerHTML = items.map(({ stop, key }, i) => {
+          const mapUrl = stop.google_maps_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.name + " " + (stop.area || ""))}`;
+          return `
+            <div class="fav-item">
+              <div class="fav-item-info">
+                <strong>${stop.name}</strong>
+                <span>${catName(stop.category)} · ${stop.area || stop.city || ""} · ${stop.fee_info || "依現場公告"}</span>
+              </div>
+              <div class="fav-item-actions">
+                <a class="map-link" href="${mapUrl}" target="_blank" rel="noopener noreferrer">地圖</a>
+                <button class="detail-btn" data-fav-detail="${i}">詳情</button>
+                <button class="fav-remove-btn" data-fav-remove="${key}">移除</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll("[data-fav-detail]").forEach(btn => {
+          btn.onclick = () => {
+            const { stop, key } = items[Number(btn.dataset.favDetail)];
+            document.getElementById("favModal").classList.remove("open");
+            openModal(stop, key);
+          };
+        });
+        listEl.querySelectorAll("[data-fav-remove]").forEach(btn => {
+          btn.onclick = () => {
+            const k = btn.dataset.favRemove;
+            state.favorites[k] = false;
+            localStorage.setItem("wtg_favorites", JSON.stringify(state.favorites));
+            render();
+            openFavModal();
+          };
+        });
+      }
+      document.getElementById("favModal").classList.add("open");
+    }
+
+    document.getElementById("favBadge").onclick = () => {
+      if (!window.currentUser) {
+        document.getElementById("googleAuthBtn").click();
+        return;
+      }
+      openFavModal();
+    };
+    document.getElementById("favClose").onclick = () => document.getElementById("favModal").classList.remove("open");
+    document.getElementById("favModal").onclick = e => { if (e.target.id === "favModal") e.target.classList.remove("open"); };
     document.getElementById("detailModal").onclick = e => { if (e.target.id === "detailModal") e.target.classList.remove("open"); };
 
     const CITY_COORDS = {
