@@ -1199,6 +1199,7 @@
         <button class="icon-pill" data-tab="source">資料來源</button>
         <button class="icon-pill" data-tab="note">查核說明</button>
         <button id="googleAuthBtn" class="auth-pill" type="button">登入 / 註冊</button>
+        <span id="lastLoginBadge" style="display:none; font-size:11.5px; color:#71717a; white-space:nowrap;"></span>
       </div>
     </header>
 
@@ -2126,10 +2127,11 @@
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
+import {
       getFirestore,
       doc,
       setDoc,
+      getDoc,
       increment,
       arrayUnion,
       serverTimestamp
@@ -2154,6 +2156,7 @@
     onAuthStateChanged(auth, (user) => {
       window.currentUser = user;
       const authBtn = document.getElementById("googleAuthBtn");
+      const badgeEl = document.getElementById("lastLoginBadge");
       if (!authBtn) return;
 
       if (user) {
@@ -2165,17 +2168,31 @@
         authBtn.innerHTML = `${avatar}<span>${name}（登出）</span>`;
         authBtn.onclick = () => signOut(auth);
         document.body.dataset.auth = "member";
-        // 紀錄每次登入：累計次數 +1、最後登入時間、歷次登入時間陣列
-        if (!sessionStorage.getItem("wtg_login_logged_" + user.uid)) {
-          const userRef = doc(db, "users", user.uid);
-          setDoc(userRef, {
-            name: user.displayName || "會員",
-            email: user.email || "",
-            loginCount: increment(1),
-            lastLoginAt: serverTimestamp(),
-            loginHistory: arrayUnion(new Date().toISOString())
-          }, { merge: true }).catch(err => console.error("Firestore 寫入失敗：", err));
 
+        const userRef = doc(db, "會員登入紀錄", user.uid);
+
+        // 先讀取上次登入時間並顯示在按鈕旁
+        getDoc(userRef).then((snap) => {
+          if (badgeEl && snap.exists()) {
+            const ts = snap.data().最後登入時間;
+            if (ts && typeof ts.toDate === "function") {
+              const d = ts.toDate();
+              const pad = (n) => String(n).padStart(2, "0");
+              badgeEl.textContent = `上次登入：${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+              badgeEl.style.display = "inline-block";
+            }
+          }
+        }).catch(() => {});
+
+        // 再記錄本次登入（同一個分頁重整不重複計算）
+        if (!sessionStorage.getItem("wtg_login_logged_" + user.uid)) {
+          setDoc(userRef, {
+            會員名稱: user.displayName || "會員",
+            電子信箱: user.email || "",
+            累計登入次數: increment(1),
+            最後登入時間: serverTimestamp(),
+            歷次登入日期: arrayUnion(new Date().toISOString())
+          }, { merge: true }).catch(err => console.error("Firestore 寫入失敗：", err));
           sessionStorage.setItem("wtg_login_logged_" + user.uid, "1");
         }
       } else {
@@ -2188,6 +2205,7 @@
           });
         };
         document.body.dataset.auth = "guest";
+        if (badgeEl) badgeEl.style.display = "none";
       }
       if (typeof window.render === "function") window.render();
     });
