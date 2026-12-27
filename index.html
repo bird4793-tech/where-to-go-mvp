@@ -2126,6 +2126,14 @@
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      increment,
+      arrayUnion,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBpuSWD8JtmXqgD9DfdrZl0DMBL1SccWrA",
@@ -2138,6 +2146,7 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
 
     window.currentUser = null;
@@ -2156,6 +2165,19 @@
         authBtn.innerHTML = `${avatar}<span>${name}（登出）</span>`;
         authBtn.onclick = () => signOut(auth);
         document.body.dataset.auth = "member";
+        // 紀錄每次登入：累計次數 +1、最後登入時間、歷次登入時間陣列
+        if (!sessionStorage.getItem("wtg_login_logged_" + user.uid)) {
+          const userRef = doc(db, "users", user.uid);
+          setDoc(userRef, {
+            name: user.displayName || "會員",
+            email: user.email || "",
+            loginCount: increment(1),
+            lastLoginAt: serverTimestamp(),
+            loginHistory: arrayUnion(new Date().toISOString())
+          }, { merge: true }).catch(err => console.error("Firestore 寫入失敗：", err));
+
+          sessionStorage.setItem("wtg_login_logged_" + user.uid, "1");
+        }
       } else {
         authBtn.classList.remove("is-member");
         authBtn.textContent = "登入 / 註冊";
