@@ -1543,26 +1543,6 @@
               <div class="meta-row">
                 <span class="meta-dot">✓</span>
                 <span id="heroVerify">AI 三道事實查核狀態載入中</span>
-                // 動態更新「推薦造訪時段」示意長條圖
-      const BAR_PRESETS = {
-        "all":          [35, 55, 75, 95, 60, 30], // 預設：傍晚 5pm 最旺
-        "city-walk":    [45, 50, 95, 85, 45, 25], // 假日慢旅：下午 3pm 最適合散步
-        "old-street":   [25, 85, 60, 75, 95, 50], // 吃貨逛老街：中午與晚上 7pm 覓食
-        "rainy-indoor": [65, 80, 95, 70, 35, 20], // 雨天室內：上午到下午 3pm 避雨
-        "riverside":    [30, 40, 70, 95, 65, 45]  // 看海吹風：5pm 看夕陽最棒
-      };
-      const barTimes = ["9am", "12pm", "3pm", "5pm", "7pm", "9pm"];
-      const barsEl = document.getElementById("visitBars");
-      if (barsEl) {
-        const heights = BAR_PRESETS[state.activeTheme] || BAR_PRESETS.all;
-        const maxH = Math.max(...heights);
-        barsEl.innerHTML = heights.map((h, i) => `
-          <div class="bar-col">
-            <div class="bar ${h === maxH ? "peak" : ""}" style="height:${h}%"></div>
-            <small>${barTimes[i]}</small>
-          </div>
-        `).join("");
-      }
               </div>
             </div>
 
@@ -1570,7 +1550,7 @@
               <div class="bar-chart-title">
                 推薦造訪時段 <span>（預估示意）</span>
               </div>
-              <div class="bars" id="visitBars"></div>
+              <div class="bars" id="visitBars">
                 <div class="bar-col"><div class="bar" style="height:35%"></div><small>9am</small></div>
                 <div class="bar-col"><div class="bar" style="height:55%"></div><small>12pm</small></div>
                 <div class="bar-col"><div class="bar" style="height:75%"></div><small>3pm</small></div>
