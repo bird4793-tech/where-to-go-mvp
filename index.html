@@ -1177,6 +1177,51 @@
     .meta-row {
       font-size: 13.5px;
     }
+    /* ===== 僅手機版生效（電腦網頁版完全不動） ===== */
+    @media (max-width: 820px) {
+      /* 1. 組員提供的 SVG Mask 圖示（僅在手機版顯示與套用） */
+      .m-icon {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        background-color: currentColor;
+        -webkit-mask-position: center;
+        -webkit-mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-position: center;
+        mask-size: contain;
+        mask-repeat: no-repeat;
+        margin-bottom: 2px;
+      }
+      .icon-house {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23212121%22%20d%3D%22M10%2020v-6h4v6h5v-8h3L12%203L2%2012h3v8z%22%2F%3E%3C%2Fsvg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23212121%22%20d%3D%22M10%2020v-6h4v6h5v-8h3L12%203L2%2012h3v8z%22%2F%3E%3C%2Fsvg%3E");
+      }
+      .icon-search-rounded {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23212121%22%20d%3D%22M9.5%2016q-2.725%200-4.612-1.888T3%209.5t1.888-4.612T9.5%203t4.613%201.888T16%209.5q0%201.1-.35%202.075T14.7%2013.3l5.6%205.6q.275.275.275.7t-.275.7t-.7.275t-.7-.275l-5.6-5.6q-.75.6-1.725.95T9.5%2016m0-2q1.875%200%203.188-1.312T14%209.5t-1.312-3.187T9.5%205T6.313%206.313T5%209.5t1.313%203.188T9.5%2014%22%2F%3E%3C%2Fsvg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23212121%22%20d%3D%22M9.5%2016q-2.725%200-4.612-1.888T3%209.5t1.888-4.612T9.5%203t4.613%201.888T16%209.5q0%201.1-.35%202.075T14.7%2013.3l5.6%205.6q.275.275.275.7t-.275.7t-.7.275t-.7-.275l-5.6-5.6q-.75.6-1.725.95T9.5%2016m0-2q1.875%200%203.188-1.312T14%209.5t-1.312-3.187T9.5%205T6.313%206.313T5%209.5t1.313%203.188T9.5%2014%22%2F%3E%3C%2Fsvg%3E");
+      }
+      .icon-map-outline {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23212121%22%20d%3D%22m15%2021l-6-2.1l-4.65%201.8q-.5.2-.925-.112T3%2019.75v-14q0-.325.188-.575T3.7%204.8L9%203l6%202.1l4.65-1.8q.5-.2.925.113T21%204.25v14q0%20.325-.187.575t-.513.375zm-1-2.45V6.85l-4-1.4v11.7zm2%200l3-1V5.7l-3%201.15zM5%2018.3l3-1.15V5.45l-3%201zM16%206.85v11.7zm-8-1.4v11.7z%22%2F%3E%3C%2Fsvg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23212121%22%20d%3D%22m15%2021l-6-2.1l-4.65%201.8q-.5.2-.925-.112T3%2019.75v-14q0-.325.188-.575T3.7%204.8L9%203l6%202.1l4.65-1.8q.5-.2.925.113T21%204.25v14q0%20.325-.187.575t-.513.375zm-1-2.45V6.85l-4-1.4v11.7zm2%200l3-1V5.7l-3%201.15zM5%2018.3l3-1.15V5.45l-3%201zM16%206.85v11.7zm-8-1.4v11.7z%22%2F%3E%3C%2Fsvg%3E");
+      }
+      .icon-user-outline {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23212121%22%20d%3D%22M12%204a4%204%200%200%201%204%204a4%204%200%200%201-4%204a4%204%200%200%201-4-4a4%204%200%200%201%204-4m0%202a2%202%200%200%200-2%202a2%202%200%200%200%202%202a2%202%200%200%200%202-2a2%202%200%200%200-2-2m0%207c2.67%200%208%201.33%208%204v3H4v-3c0-2.67%205.33-4%208-4m0%201.9c-2.97%200-6.1%201.46-6.1%202.1v1.1h12.2V17c0-.64-3.13-2.1-6.1-2.1%22%2F%3E%3C%2Fsvg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23212121%22%20d%3D%22M12%204a4%204%200%200%201%204%204a4%204%200%200%201-4%204a4%204%200%200%201-4-4a4%204%200%200%201%204-4m0%202a2%202%200%200%200-2%202a2%202%200%200%200%202%202a2%202%200%200%200%202-2a2%202%200%200%200-2-2m0%207c2.67%200%208%201.33%208%204v3H4v-3c0-2.67%205.33-4%208-4m0%201.9c-2.97%200-6.1%201.46-6.1%202.1v1.1h12.2V17c0-.64-3.13-2.1-6.1-2.1%22%2F%3E%3C%2Fsvg%3E");
+      }
+
+      /* 2. 手機版行程卡片輪播優化：露出下一張卡片邊緣，提示可左右滑動 */
+      .spots-grid {
+        padding-right: 16px;
+        scrollbar-width: none; /* 隱藏醜醜的橫向捲軸（Firefox） */
+      }
+      .spots-grid::-webkit-scrollbar {
+        display: none; /* 隱藏橫向捲軸（Chrome / Safari） */
+      }
+      .spot-card {
+        min-width: 84%;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2212,10 +2257,22 @@ import {
   </script>
 
   <nav class="mobile-tabbar" aria-label="手機版導覽">
-    <button type="button" class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})">首頁</button>
-    <button type="button" onclick="document.querySelector('.col-left').scrollIntoView({behavior:'smooth'})">找行程</button>
-    <button type="button" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">精選清單</button>
-    <button type="button" onclick="document.getElementById('googleAuthBtn').click()">會員</button>
+    <button type="button" class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <span class="m-icon icon-house"></span>
+      首頁
+    </button>
+    <button type="button" onclick="document.querySelector('.col-left').scrollIntoView({behavior:'smooth'})">
+      <span class="m-icon icon-search-rounded"></span>
+      找行程
+    </button>
+    <button type="button" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">
+      <span class="m-icon icon-map-outline"></span>
+      精選清單
+    </button>
+    <button type="button" onclick="document.getElementById('googleAuthBtn').click()">
+      <span class="m-icon icon-user-outline"></span>
+      會員
+    </button>
   </nav>
 </body>
 </html>
