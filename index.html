@@ -5,6 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>去哪玩 WHERE TO GO｜少一點搜尋，多一點旅行</title>
   <style>
+    /* 強制修正手機版外框與頁首寬度（放在 </style> 正上方） */
+    @media (max-width: 820px) {
+      html, body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden !important;
+      }
+      .app-shell {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        margin: 0 !important;
+        padding: 14px !important;
+        border-radius: 0 !important;
+        box-sizing: border-box !important;
+      }
+      .bento-grid,
+      .col-left,
+      .col-center,
+      .col-right,
+      .bento-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+    }
     :root {
       --bg: #ececec;
       --surface: #f7f7f7;
@@ -1177,32 +1203,46 @@
     .meta-row {
       font-size: 13.5px;
     }
-    /* ===== 僅手機版生效（電腦網頁版完全不動） ===== */
-    /* 修正手機版上半部縮在左邊 1/3、右邊大片空白的問題 */
+   /* ===== 僅手機版生效（電腦網頁版完全不動） ===== */
+    @media (max-width: 820px) {
+      /* 1. 強制修正手機版外框與頁首寬度，不再縮在左邊 1/3 */
       html, body {
         width: 100% !important;
         max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
         overflow-x: hidden !important;
       }
+      body {
+        padding-bottom: 72px !important; /* 預留底部導覽列高度 */
+      }
       .app-shell {
-        width: 100% !important;
-        max-width: 100% !important;
-        overflow-x: hidden !important;
+        width: 100vw !important;
+        max-width: 100vw !important;
+        margin: 0 !important;
+        padding: 14px !important;
+        border-radius: 0 !important;
         box-sizing: border-box !important;
+        overflow-x: hidden !important;
       }
       header,
       .sub-nav-row,
       .top-tools,
-      .weather-bar {
+      .weather-bar,
+      .bento-grid,
+      .col-left,
+      .col-center,
+      .col-right,
+      .bento-card {
         width: 100% !important;
         max-width: 100% !important;
         box-sizing: border-box !important;
       }
       .ctrl-stack {
-        grid-template-columns: 1fr !important; /* 手機版篩選欄位改單欄滿寬，更好點 */
+        grid-template-columns: 1fr !important; /* 手機版篩選欄位改單欄滿寬 */
       }
-    @media (max-width: 820px) {
-      /* 1. 修正手機版「推薦站點清單」變兩張硬擠的問題 → 強制單張卡片橫向輪播 */
+
+      /* 2. 修正手機版「推薦站點清單」→ 強制單張卡片橫向輪播 */
       .spots-grid {
         display: flex !important;
         flex-wrap: nowrap !important;
@@ -1222,15 +1262,13 @@
         max-width: 85% !important;
         scroll-snap-align: start;
       }
-
-      /* 2. 防止卡片上的分類標籤跟收藏按鈕擠到換行 */
       .spot-cat,
       .fav-btn {
         white-space: nowrap !important;
         flex-shrink: 0;
       }
 
-      /* 3. 修好頂部 5 顆主題膠囊（不要擠在中間、最後一顆橫跨整排） */
+      /* 3. 頂部 5 顆主題膠囊排整齊（最後一顆橫跨整排） */
       .sub-nav-row .dim-nav {
         width: 100% !important;
         display: grid !important;
