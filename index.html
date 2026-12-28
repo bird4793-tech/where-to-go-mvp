@@ -1179,7 +1179,53 @@
     }
     /* ===== 僅手機版生效（電腦網頁版完全不動） ===== */
     @media (max-width: 820px) {
-      /* 1. 組員提供的 SVG Mask 圖示（僅在手機版顯示與套用） */
+      /* 1. 修正手機版「推薦站點清單」變兩張硬擠的問題 → 強制單張卡片橫向輪播 */
+      .spots-grid {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        scroll-snap-type: x mandatory;
+        gap: 14px !important;
+        padding: 4px 16px 12px 2px !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .spots-grid::-webkit-scrollbar {
+        display: none;
+      }
+      .spot-card {
+        flex: 0 0 85% !important;
+        min-width: 85% !important;
+        max-width: 85% !important;
+        scroll-snap-align: start;
+      }
+
+      /* 2. 防止卡片上的分類標籤跟收藏按鈕擠到換行 */
+      .spot-cat,
+      .fav-btn {
+        white-space: nowrap !important;
+        flex-shrink: 0;
+      }
+
+      /* 3. 修好頂部 5 顆主題膠囊（不要擠在中間、最後一顆橫跨整排） */
+      .sub-nav-row .dim-nav {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 8px !important;
+      }
+      .sub-nav-row .dim-btn {
+        width: 100%;
+        text-align: center !important;
+      }
+      .sub-nav-row .dim-btn:last-child {
+        grid-column: 1 / -1;
+      }
+
+      /* 4. 強制顯示手機版底部導覽列＋組員給的 4 個 SVG Mask 圖示 */
+      .mobile-tabbar {
+        display: flex !important;
+      }
       .m-icon {
         display: inline-block;
         width: 20px;
@@ -1209,19 +1255,8 @@
         -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23212121%22%20d%3D%22M12%204a4%204%200%200%201%204%204a4%204%200%200%201-4%204a4%204%200%200%201-4-4a4%204%200%200%201%204-4m0%202a2%202%200%200%200-2%202a2%202%200%200%200%202%202a2%202%200%200%200%202-2a2%202%200%200%200-2-2m0%207c2.67%200%208%201.33%208%204v3H4v-3c0-2.67%205.33-4%208-4m0%201.9c-2.97%200-6.1%201.46-6.1%202.1v1.1h12.2V17c0-.64-3.13-2.1-6.1-2.1%22%2F%3E%3C%2Fsvg%3E");
         mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23212121%22%20d%3D%22M12%204a4%204%200%200%201%204%204a4%204%200%200%201-4%204a4%204%200%200%201-4-4a4%204%200%200%201%204-4m0%202a2%202%200%200%200-2%202a2%202%200%200%200%202%202a2%202%200%200%200%202-2a2%202%200%200%200-2-2m0%207c2.67%200%208%201.33%208%204v3H4v-3c0-2.67%205.33-4%208-4m0%201.9c-2.97%200-6.1%201.46-6.1%202.1v1.1h12.2V17c0-.64-3.13-2.1-6.1-2.1%22%2F%3E%3C%2Fsvg%3E");
       }
-
-      /* 2. 手機版行程卡片輪播優化：露出下一張卡片邊緣，提示可左右滑動 */
-      .spots-grid {
-        padding-right: 16px;
-        scrollbar-width: none; /* 隱藏醜醜的橫向捲軸（Firefox） */
-      }
-      .spots-grid::-webkit-scrollbar {
-        display: none; /* 隱藏橫向捲軸（Chrome / Safari） */
-      }
-      .spot-card {
-        min-width: 84%;
-      }
     }
+    
   </style>
 </head>
 <body>
