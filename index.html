@@ -1780,7 +1780,18 @@
           if (cost !== null && cost > maxB) return false;
           if (maxB === 0 && s.budget_tier !== "free") return false;
         }
-        if (state.q && !hay.includes(state.q.toLowerCase())) return false;
+        if (state.q) {
+          const kwMap = {
+            "親子": ["親子", "兒童", "小孩", "家庭", "全家", "生態", "觀光工廠", "公園", "動物園"],
+            "小吃": ["小吃", "美食", "老街", "夜市", "商圈", "市集", "餐", "茶", "咖啡"],
+            "美食": ["美食", "小吃", "老街", "夜市", "商圈", "市集", "餐廳", "咖啡"],
+            "雨天": ["室內", "館", "博物館", "美術館", "展覽", "藝文", "觀光工廠"],
+            "海邊": ["海", "港", "碼頭", "海岸", "沙灘", "漁港", "海灣"]
+          };
+          const qLower = state.q.toLowerCase();
+          const terms = kwMap[qLower] || [qLower];
+          if (!terms.some(t => hay.includes(t.toLowerCase()))) return false;
+        }
         return true;
       });
       const total = list.length;
