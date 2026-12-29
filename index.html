@@ -2011,7 +2011,7 @@
         tl.innerHTML = tlItems.map(({ s, idx, priceLabel, timeLabel }) => `
           <div class="tl-item">
             <span class="tl-time">${timeLabel}</span>
-            <div class="tl-pill" data-detail="${idx}">
+            <div class="tl-pill" data-detail="${idx}" style="${(selectedStop && state.selectedKey === `${s.name}_${s.order || idx}`) ? "border:2px solid var(--brand); background:var(--brand-soft);" : ""}">
               <span>${s.name}</span>
               <span>${priceLabel}</span>
             </div>
