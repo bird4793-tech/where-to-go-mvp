@@ -1999,9 +1999,9 @@
           const c = estCost(s);
           const priceLabel = c === null ? "依現場" : c === 0 ? "免費" : `$${c}`;
           const key = `${s.name}_${s.order || idx}`;
-          const timeLabel = selectedStop
-            ? (state.selectedKey === key ? peakTimeLabel : (TIMES[idx] || "19:30"))
-            : (idx === 0 ? peakTimeLabel : (TIMES[idx] || "19:30"));
+          const timeLabel = (selectedStop && state.selectedKey === key)
+            ? peakTimeLabel
+            : (TIMES[idx] || "19:30");
           return { s, idx, priceLabel, timeLabel };
         });
 
