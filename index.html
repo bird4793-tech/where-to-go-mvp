@@ -1393,6 +1393,8 @@
   <div class="app-shell">
     <!-- 第一排：品牌 Logo（左） + 搜尋與會員工具（右） -->
     <header>
+
+    
       <div class="brand-group" id="homeBtn">
         <img src="./logo.png" alt="去哪玩 Logo" class="brand-logo" onerror="this.style.display='none'" />
         <div class="brand-text">
@@ -1412,6 +1414,13 @@
         <span id="lastLoginBadge" style="display:none; font-size:11.5px; color:#71717a; white-space:nowrap;"></span>
       </div>
     </header>
+
+    <div class="drawer" id="drawer">
+      <div class="drawer-box">
+        <span id="drawerText"></span>
+        <button class="icon-pill" id="closeDrawer">收合</button>
+      </div>
+    </div>
 
     <!-- 第二排：主題分類膠囊（左） + 單行即時天氣列（右） -->
     <div class="sub-nav-row">
@@ -1461,14 +1470,7 @@
       </div>
     </div>
 
-    <div class="drawer" id="drawer">
-      <div class="drawer-box">
-        <span id="drawerText"></span>
-        <button class="icon-pill" id="closeDrawer">收合</button>
-      </div>
-    </div>
-
-    <!-- Bento 三欄主體 -->
+       <!-- Bento 三欄主體 -->
     <main class="bento-grid">
       <!-- 左欄：條件與探索 -->
       <aside class="col-left">
