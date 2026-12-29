@@ -1252,7 +1252,8 @@
         margin: 0 !important;
         padding: 0 !important;
         overflow-x: hidden !important;
-        /* 1. 修正天氣列：間距縮緊、允許彈性換行，讓「7 天 ▾」不會再撞到右邊框 */
+      }
+      /* 1. 修正天氣列：間距縮緊、允許彈性換行，讓「7 天 ▾」不會再撞到右邊框 */
       .weather-bar {
         gap: 6px 8px !important;
         padding: 10px 12px !important;
@@ -1267,14 +1268,12 @@
         flex-shrink: 0 !important;
         padding: 0 8px !important;
       }
-
       /* 2. 修正焦點卡 (.hero-card) 上方多出一圈白邊的問題 */
       .hero-card {
         padding: 0 !important;
       }
       .hero-banner {
         border-radius: 28px 28px 0 0 !important;
-      }
       }
       body {
         padding-bottom: 72px !important; /* 預留底部導覽列高度 */
@@ -1866,6 +1865,26 @@
       document.getElementById("heroVerify").textContent = sum
         ? `AI 查核通過 ${sum.clean ?? 0} / 自動勘誤 ${sum.auto_corrected ?? 0}`
         : "支援三道 AI 事實查核";
+        // 動態更新「推薦造訪時段」示意長條圖
+      const BAR_PRESETS = {
+        "all":          [35, 55, 75, 95, 60, 30], // 預設：傍晚 5pm 最旺
+        "city-walk":    [45, 50, 95, 85, 45, 25], // 假日慢旅：下午 3pm 最適合散步
+        "old-street":   [25, 85, 60, 75, 95, 50], // 吃貨逛老街：中午與晚上 7pm 覓食
+        "rainy-indoor": [65, 80, 95, 70, 35, 20], // 雨天室內：上午到下午 3pm 避雨
+        "riverside":    [30, 40, 70, 95, 65, 45]  // 看海吹風：5pm 看夕陽最棒
+      };
+      const barTimes = ["9am", "12pm", "3pm", "5pm", "7pm", "9pm"];
+      const barsEl = document.getElementById("visitBars");
+      if (barsEl) {
+        const heights = BAR_PRESETS[state.activeTheme] || BAR_PRESETS.all;
+        const maxH = Math.max(...heights);
+        barsEl.innerHTML = heights.map((h, i) => `
+          <div class="bar-col">
+            <div class="bar ${h === maxH ? "peak" : ""}" style="height:${h}%"></div>
+            <small>${barTimes[i]}</small>
+          </div>
+        `).join("");
+      }
 
       // 預算統計（若單獨選中某張卡片，右邊就顯示該站金額）
       const selectedStop = state.selectedKey
