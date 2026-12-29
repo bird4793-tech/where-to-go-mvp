@@ -1797,7 +1797,11 @@
       const mapUrl = stop.google_maps_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.name + " " + (stop.area || ""))}`;
       document.getElementById("mKicker").textContent = `${catName(stop.category)} · ${stop.city || ""}`;
       document.getElementById("mTitle").textContent = stop.name;
-      document.getElementById("mDesc").textContent = stop.full_description || stop.description || "公開觀光景點資料，出發前建議至官方管道確認。";
+      const txt = (s.description || s.full_description || "公開觀光景點資料。")
+        .replace(/-\s*景點簡介\s*-\s*/g, "")
+        .replace(/\s*-\s*([^\s\-]{2,8})\s*-\s*/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
       document.getElementById("mStay").textContent = "約 1.5–2.5 小時";
       document.getElementById("mArea").textContent = stop.area || stop.city || "依官方公告";
       document.getElementById("mTransport").textContent = `建議搭配大眾運輸或自駕，並與 ${stop.area || "同區"} 站點順遊`;
