@@ -1685,6 +1685,19 @@
     }
 
     function estCost(stop) {
+      const feeText = String(stop.fee_info || "");
+
+      // 1. 優先從票價文字抓「全票 / 成人 / 一般票」的金額（避免被「免費票」字眼誤導）
+      const fullMatch = feeText.match(/(?:全票|成人票?|一般票?)\D{0,6}(\d{2,4})/);
+      if (fullMatch) return Number(fullMatch[1]);
+
+      // 2. 沒寫「全票」但有寫「150元」或「NT$150」等金額，抓第一個合理的票價數字
+      if (!/免費入園|全面免費|免門票/.test(feeText)) {
+        const anyPrice = feeText.match(/(\d{2,4})\s*元|NT\$?\s*(\d{2,4})/i);
+        if (anyPrice) return Number(anyPrice[1] || anyPrice[2]);
+      }
+
+      // 3. 真的沒有收費金額，才回去看原本的 JSON 欄位
       if (typeof stop.estimated_cost === "number") return stop.estimated_cost;
       if (stop.budget_tier === "free") return 0;
       if (stop.budget_tier === "under_500") return 150;
