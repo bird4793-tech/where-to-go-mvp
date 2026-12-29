@@ -1866,18 +1866,6 @@
         ? `AI 查核通過 ${sum.clean ?? 0} / 自動勘誤 ${sum.auto_corrected ?? 0}`
         : "支援三道 AI 事實查核";
         
-      const barTimes = ["9am", "12pm", "3pm", "5pm", "7pm", "9pm"];
-      const barsEl = document.getElementById("visitBars");
-      if (barsEl) {
-        const heights = BAR_PRESETS[state.activeTheme] || BAR_PRESETS.all;
-        const maxH = Math.max(...heights);
-        barsEl.innerHTML = heights.map((h, i) => `
-          <div class="bar-col">
-            <div class="bar ${h === maxH ? "peak" : ""}" style="height:${h}%"></div>
-            <small>${barTimes[i]}</small>
-          </div>
-        `).join("");
-      }
 
       // 預算統計（若單獨選中某張卡片，右邊就顯示該站金額）
       const selectedStop = state.selectedKey
