@@ -1865,14 +1865,7 @@
       document.getElementById("heroVerify").textContent = sum
         ? `AI 查核通過 ${sum.clean ?? 0} / 自動勘誤 ${sum.auto_corrected ?? 0}`
         : "支援三道 AI 事實查核";
-        // 動態更新「推薦造訪時段」示意長條圖
-      const BAR_PRESETS = {
-        "all":          [35, 55, 75, 95, 60, 30], // 預設：傍晚 5pm 最旺
-        "city-walk":    [45, 50, 95, 85, 45, 25], // 假日慢旅：下午 3pm 最適合散步
-        "old-street":   [25, 85, 60, 75, 95, 50], // 吃貨逛老街：中午與晚上 7pm 覓食
-        "rainy-indoor": [65, 80, 95, 70, 35, 20], // 雨天室內：上午到下午 3pm 避雨
-        "riverside":    [30, 40, 70, 95, 65, 45]  // 看海吹風：5pm 看夕陽最棒
-      };
+        
       const barTimes = ["9am", "12pm", "3pm", "5pm", "7pm", "9pm"];
       const barsEl = document.getElementById("visitBars");
       if (barsEl) {
@@ -1890,6 +1883,45 @@
       const selectedStop = state.selectedKey
         ? list.find((s, i) => `${s.name}_${s.order || i}` === state.selectedKey)
         : null;
+        // 動態更新「推薦造訪時段」示意長條圖（依序對應：9am, 12pm, 3pm, 5pm, 7pm, 9pm）
+      const CAT_BARS = {
+        "步道登山": [95, 65, 45, 30, 15, 10], // 上午 9am 人最多，午後漸散
+        "自然風景": [70, 80, 95, 75, 35, 15], // 下午 3pm 最熱鬧
+        "森林與自然景觀": [75, 85, 95, 70, 30, 15],
+        "海岸海灣": [35, 50, 75, 95, 55, 25], // 傍晚 5pm 看夕陽人最多
+        "藝術展館": [55, 90, 95, 65, 25, 10], // 中午～下午 3pm 避熱／避雨尖峰
+        "觀光工廠": [60, 95, 90, 50, 15, 10], // 中午～下午親子客最多
+        "生態教育": [65, 90, 95, 55, 20, 10],
+        "商圈市集": [20, 65, 60, 80, 95, 75], // 晚上 7pm 覓食尖峰
+        "文化古蹟": [65, 95, 90, 60, 25, 15], // 中午～下午團客與散客最多
+        "宗教寺廟": [95, 80, 65, 55, 45, 25]  // 早上 9am 參拜人潮最多
+      };
+      const BAR_PRESETS = {
+        "all":          [50, 75, 95, 80, 55, 30], // 精選推薦：下午 3pm
+        "city-walk":    [95, 70, 60, 45, 25, 15], // 假日慢旅：早上 9am
+        "old-street":   [25, 70, 65, 85, 95, 65], // 吃貨逛老街：晚上 7pm
+        "rainy-indoor": [55, 90, 95, 60, 25, 10], // 雨天室內：下午 3pm
+        "riverside":    [30, 45, 75, 95, 60, 30]  // 看海吹風：傍晚 5pm
+      };
+      const barTimes = ["9am", "12pm", "3pm", "5pm", "7pm", "9pm"];
+      const barsEl = document.getElementById("visitBars");
+      if (barsEl) {
+        const refStop = selectedStop || list[0];
+        const refCat = refStop ? catName(refStop.category) : "";
+        const heights =
+          (refStop && Array.isArray(refStop.crowd_curve) && refStop.crowd_curve.length === 6)
+            ? refStop.crowd_curve
+            : (selectedStop && CAT_BARS[refCat])
+              ? CAT_BARS[refCat]
+              : (BAR_PRESETS[state.activeTheme] || BAR_PRESETS.all);
+        const maxH = Math.max(...heights);
+        barsEl.innerHTML = heights.map((h, i) => `
+          <div class="bar-col">
+            <div class="bar ${h === maxH ? "peak" : ""}" style="height:${h}%"></div>
+            <small>${barTimes[i]}</small>
+          </div>
+        `).join("");
+      }
 
       if (selectedStop) {
         const c = estCost(selectedStop);
