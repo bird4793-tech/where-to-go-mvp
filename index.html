@@ -2466,7 +2466,7 @@ import {
       <span class="m-icon icon-house"></span>
       首頁
     </button>
-    <button type="button" onclick="document.querySelector('.col-left').scrollIntoView({behavior:'smooth'})">
+    <button type="button" onclick="const sb = document.getElementById('searchBox'); sb.scrollIntoView({behavior:'smooth', block:'center'}); sb.focus({preventScroll:true});">
       <span class="m-icon icon-search-rounded"></span>
       找行程
     </button>
