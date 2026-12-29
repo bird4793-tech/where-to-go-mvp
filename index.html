@@ -1992,27 +1992,34 @@
         }).join("");
       }
 
-      // 右欄時間軸
+      // 右欄時間軸（依各站時間由早到晚自動排序）
       const tl = document.getElementById("timelineBox");
-      tl.innerHTML = list.length
-        ? list.slice(0, 5).map((s, idx) => {
-            const c = estCost(s);
-            const priceLabel = c === null ? "依現場" : c === 0 ? "免費" : `$${c}`;
-            const key = `${s.name}_${s.order || idx}`;
-            const timeLabel = selectedStop
-              ? (state.selectedKey === key ? peakTimeLabel : (TIMES[idx] || "順遊"))
-              : (idx === 0 ? peakTimeLabel : (TIMES[idx] || "順遊"));
-            return `
-              <div class="tl-item">
-                <span class="tl-time">${timeLabel}</span>
-                <div class="tl-pill" data-detail="${idx}">
-                  <span>${s.name.length > 9 ? s.name.slice(0, 9) + "…" : s.name}</span>
-                  <span>${priceLabel}</span>
-                </div>
-              </div>
-            `;
-          }).join("")
-        : `<div class="disclaimer-mini">尚未產生行程站點。</div>`;
+      if (list.length) {
+        const tlItems = list.slice(0, 5).map((s, idx) => {
+          const c = estCost(s);
+          const priceLabel = c === null ? "依現場" : c === 0 ? "免費" : `$${c}`;
+          const key = `${s.name}_${s.order || idx}`;
+          const timeLabel = selectedStop
+            ? (state.selectedKey === key ? peakTimeLabel : (TIMES[idx] || "19:30"))
+            : (idx === 0 ? peakTimeLabel : (TIMES[idx] || "19:30"));
+          return { s, idx, priceLabel, timeLabel };
+        });
+
+        // 依時間字串由早到晚排序（例如 09:00 → 13:00 → 15:00 → 15:30）
+        tlItems.sort((a, b) => a.timeLabel.localeCompare(b.timeLabel));
+
+        tl.innerHTML = tlItems.map(({ s, idx, priceLabel, timeLabel }) => `
+          <div class="tl-item">
+            <span class="tl-time">${timeLabel}</span>
+            <div class="tl-pill" data-detail="${idx}">
+              <span>${s.name.length > 9 ? s.name.slice(0, 9) + "…" : s.name}</span>
+              <span>${priceLabel}</span>
+            </div>
+          </div>
+        `).join("");
+      } else {
+        tl.innerHTML = `<div class="disclaimer-mini">尚未產生行程站點。</div>`;
+      }
 
       // 綁定互動事件
       document.querySelectorAll("[data-fav]").forEach(btn => {
