@@ -2003,11 +2003,11 @@
         }).join("");
       }
 
-      // 右欄時間軸（依天數分 Day 1~3，且每站自動帶入該類型的推薦時段）
+      // 右欄時間軸（智慧避撞：撞期時自動改選該站分數次高且未佔用的時段，前後皆可）
       const tl = document.getElementById("timelineBox");
       if (list.length) {
         const dayMap = ["Day 1", "Day 1", "Day 2", "Day 2", "Day 3"];
-        const fallbackTimes = ["10:00", "14:30", "09:30", "15:00", "10:30"];
+        const usedHourByDay = {};
 
         const tlItems = list.slice(0, 5).map((s, idx) => {
           const c = estCost(s);
@@ -2015,20 +2015,39 @@
           const key = `${s.name}_${s.order || idx}`;
           const isSelected = selectedStop && state.selectedKey === key;
 
-          // 自動算出「這一站自己」的推薦高峰時段
           let sCat = catName(s.category);
           if (/館|博物館|美術館|展覽|藝術|觀光工廠/.test(s.name || "")) sCat = "藝術展館";
           const sHeights =
             (Array.isArray(s.crowd_curve) && s.crowd_curve.length === 6)
               ? s.crowd_curve
               : (CAT_BARS[sCat] || BAR_PRESETS[state.activeTheme] || BAR_PRESETS.all);
-          const sPeakTime = barLabels[sHeights.indexOf(Math.max(...sHeights))] || fallbackTimes[idx] || "10:00";
+
+          // 把該景點的 6 個時段依照「推薦分數由高到低」排好（前後都可以彈性挑）
+          const rankedSlots = barLabels
+            .map((label, i) => ({ hour: parseInt(label.split(":")[0], 10), score: sHeights[i] }))
+            .sort((a, b) => b.score - a.score);
 
           const dayLabel = state.duration === "2h" ? "Day 1" : (dayMap[idx] || "Day 3");
-          const timeLabel = isSelected ? peakTimeLabel : sPeakTime;
+          if (!usedHourByDay[dayLabel]) usedHourByDay[dayLabel] = new Set();
 
-          return { s, idx, priceLabel, dayLabel, timeLabel, isSelected };
+          // 有手動選中的站，優先保留它的最高分時段；沒衝突就拿第 1 高，撞期就往第 2、第 3 高找
+          let chosen = null;
+          if (isSelected) {
+            const pHour = parseInt(peakTimeLabel.split(":")[0], 10);
+            if (!usedHourByDay[dayLabel].has(pHour)) chosen = pHour;
+          }
+          if (chosen === null) {
+            const nextBest = rankedSlots.find(slot => !usedHourByDay[dayLabel].has(slot.hour));
+            chosen = nextBest ? nextBest.hour : 10;
+          }
+          usedHourByDay[dayLabel].add(chosen);
+
+          const timeLabel = `${String(chosen).padStart(2, "0")}:00`;
+          return { s, idx, priceLabel, dayLabel, hour: chosen, timeLabel, isSelected };
         });
+
+        // 同一天內依時間由早到晚排整齊（避免往前排的時段出現在後面）
+        tlItems.sort((a, b) => a.dayLabel.localeCompare(b.dayLabel) || a.hour - b.hour);
 
         let lastDay = "";
         tl.innerHTML = tlItems.map(({ s, idx, priceLabel, dayLabel, timeLabel, isSelected }) => {
