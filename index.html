@@ -2003,31 +2003,51 @@
         }).join("");
       }
 
-      // 右欄時間軸（依各站時間由早到晚自動排序）
+      // 右欄時間軸（依選擇的天數自動分 Day 1 / Day 2 / Day 3）
       const tl = document.getElementById("timelineBox");
       if (list.length) {
+        const daySlots = [
+          { day: "Day 1", time: "10:00" },
+          { day: "Day 1", time: "14:00" },
+          { day: "Day 2", time: "10:00" },
+          { day: "Day 2", time: "14:00" },
+          { day: "Day 3", time: "10:00" }
+        ];
+
         const tlItems = list.slice(0, 5).map((s, idx) => {
           const c = estCost(s);
           const priceLabel = c === null ? "依現場" : c === 0 ? "免費" : `$${c}`;
           const key = `${s.name}_${s.order || idx}`;
-          const timeLabel = (selectedStop && state.selectedKey === key)
-            ? peakTimeLabel
-            : (TIMES[idx] || "19:30");
-          return { s, idx, priceLabel, timeLabel };
+          const isSelected = selectedStop && state.selectedKey === key;
+
+          let dayLabel = daySlots[idx]?.day || "Day 3";
+          let timeLabel = daySlots[idx]?.time || "14:00";
+
+          if (state.duration === "2h") {
+            dayLabel = "Day 1";
+            timeLabel = TIMES[idx] || "14:00";
+          }
+          if (isSelected) {
+            timeLabel = peakTimeLabel;
+          }
+          return { s, idx, priceLabel, dayLabel, timeLabel, isSelected };
         });
 
-        // 依時間字串由早到晚排序（例如 09:00 → 13:00 → 15:00 → 15:30）
-        tlItems.sort((a, b) => a.timeLabel.localeCompare(b.timeLabel));
-
-        tl.innerHTML = tlItems.map(({ s, idx, priceLabel, timeLabel }) => `
-          <div class="tl-item">
-            <span class="tl-time">${timeLabel}</span>
-            <div class="tl-pill" data-detail="${idx}" style="${(selectedStop && state.selectedKey === `${s.name}_${s.order || idx}`) ? "border:2px solid var(--brand); background:var(--brand-soft);" : ""}">
-              <span>${s.name}</span>
-              <span>${priceLabel}</span>
+        let lastDay = "";
+        tl.innerHTML = tlItems.map(({ s, idx, priceLabel, dayLabel, timeLabel, isSelected }) => {
+          const showDayHead = state.duration !== "2h" && dayLabel !== lastDay;
+          lastDay = dayLabel;
+          return `
+            ${showDayHead ? `<div style="font-size:11.5px; font-weight:800; color:var(--brand-dark); margin:${idx === 0 ? "0" : "8px"} 0 2px;">${dayLabel}</div>` : ""}
+            <div class="tl-item">
+              <span class="tl-time">${timeLabel}</span>
+              <div class="tl-pill" data-detail="${idx}" style="${isSelected ? "border:2px solid var(--brand); background:var(--brand-soft);" : ""}">
+                <span>${s.name}</span>
+                <span>${priceLabel}</span>
+              </div>
             </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       } else {
         tl.innerHTML = `<div class="disclaimer-mini">尚未產生行程站點。</div>`;
       }
